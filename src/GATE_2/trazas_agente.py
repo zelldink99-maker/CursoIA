@@ -8,7 +8,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .privacidad_logs import redactar_pii
+if __package__:
+    from .privacidad_logs import redactar_pii
+else:
+    from privacidad_logs import redactar_pii
 
 
 def registrar_traza(

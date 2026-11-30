@@ -707,6 +707,20 @@ python -m pytest tests/test_servicio.py -q
 La lógica de CSV vive en `servicio/logica.py`, los modelos documentados en
 `servicio/esquemas.py` y las rutas HTTP en `servicio/main.py`.
 
+## Bloque 36 — Validación de entradas desde un cliente HTTP externo
+
+Con la API local en ejecución, abre otra terminal en la raíz y ejecuta:
+
+```console
+python -m scripts.cliente_externo
+```
+
+El cliente comprueba 14 casos por HTTP real. La misma tabla se ejecuta dentro
+de FastAPI con `python -m pytest tests/test_servicio.py -q`.
+Consulta la [guía del Bloque 36](docs/bloque-36-cliente-http-externo.md) para
+los ejemplos de curl por terminal, el cliente gráfico opcional y la
+comprobación de fallos.
+
 ## Gate 2: autochequeo integrado y rúbrica
 
 El autochequeo de Gate 2 conecta el indexador Chroma, el servicio de

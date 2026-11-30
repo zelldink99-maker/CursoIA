@@ -10,6 +10,7 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from scripts.casos import CASOS, ejecutar_caso
 from servicio import logica
 from servicio.main import app
 
@@ -181,3 +182,9 @@ def test_500_es_generico_y_no_filtra_el_mensaje_interno(
         "dato privado de prueba" not in registro.getMessage()
         for registro in registros_servicio
     )
+
+
+@pytest.mark.parametrize("caso", CASOS, ids=[caso["id"] for caso in CASOS])
+def test_tabla_de_casos_http(caso):
+    ok, estado, detalle = ejecutar_caso(cliente, caso)
+    assert ok, f"{caso['id']}: esperado {caso['estado']}, obtenido {estado}: {detalle}"

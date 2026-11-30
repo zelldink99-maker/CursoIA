@@ -4,7 +4,10 @@ import math
 from numbers import Real
 from typing import TypedDict
 
-from .configuracion import modeloIA
+if __package__:
+    from .configuracion import modeloIA
+else:
+    from configuracion import modeloIA
 
 
 class MetadatosUso(TypedDict):
