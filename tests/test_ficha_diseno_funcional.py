@@ -8,9 +8,9 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from ficha_datos import RUTA, cargar
+from scripts.ficha_datos import RUTA, cargar
 from presupuesto.presupuesto_alcance import funcionalidades, recortar
-from verificar_ficha_completa import (
+from scripts.verificar_ficha_completa import (
     verificar_completa,
     verificar_criterios,
     verificar_plan,
