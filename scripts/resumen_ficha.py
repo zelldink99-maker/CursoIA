@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-from ficha_datos import RUTA, cargar
+from scripts.ficha_datos import RUTA, cargar
 
 
 def lista(elementos):

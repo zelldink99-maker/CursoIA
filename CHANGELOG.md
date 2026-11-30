@@ -2,6 +2,31 @@
 
 Los cambios importantes del proyecto se documentan en este archivo.
 
+## [No publicado] - 2026-11-30
+
+Responsable: Igor Inostroza
+
+### Cambiado
+
+- Los verificadores y las herramientas de la ficha pasaron a `scripts/`,
+  la rúbrica a `src/GATE_2/rubrica_gate2.py` y el autochequeo a
+  `tests/test_gate2.py`.
+- El README comienza con la instalación, documenta la estructura y ordena
+  las actividades por bloque. El README y el checklist usan los comandos
+  actuales. La instalación documenta Python 3.11 como mínimo.
+
+### Añadido
+
+- La API de reportes post-ETL documenta sus endpoints y un formato común
+  de errores. Incluye comprobaciones locales de documentación, ventas y
+  calidad de datos.
+
+### Validación
+
+- Pasaron las 213 pruebas de `tests/` y las 10 comprobaciones de
+  `python -m scripts.verificar_servicio`.
+
+
 ## [No publicado] - 2026-11-25
 
 Responsable: Igor Inostroza
@@ -105,6 +130,8 @@ Responsable: Igor Inostroza
 
 ## [No publicado] - 2026-11-19
 
+Responsable: Igor Inostroza
+
 ### Añadido
 
 - Bloque 32 consolidado en un único script para versionado y diff de prompts,
@@ -179,6 +206,8 @@ Responsable: Igor Inostroza
 - Las pruebas completas no hicieron llamadas reales a Gemini.
 
 ## [No publicado] - 2026-11-16
+
+Responsable: Igor Inostroza
 
 ### Añadido
 

@@ -5,7 +5,7 @@ ejecutan desde la raíz del repositorio con `venv` activo.
 
 ## Cuatro criterios no compensables
 
-- [x] **Pipeline de punta a punta:** `python -m pytest test_gate2.py -v`
+- [x] **Pipeline de punta a punta:** `python -m pytest tests/test_gate2.py -v`
   indexa en Chroma temporal, recupera documentos y genera una respuesta
   simulada sin excepciones.
 - [x] **Citas verificables:** el servicio valida que la respuesta cite números
@@ -21,7 +21,7 @@ ejecutan desde la raíz del repositorio con `venv` activo.
 Ejecuta estas cuatro comprobaciones sin llamar a Gemini:
 
 ```console
-python -m pytest test_gate2.py -v
+python -m pytest tests/test_gate2.py -v
 ```
 
 Con `-v`, la consola muestra los nombres actuales de las cuatro pruebas:
@@ -68,7 +68,7 @@ salida que deba coincidir exactamente.
 Los valores de precisión y latencia son evidencia, no umbrales de aprobación:
 la rúbrica compartida no fija mínimos por dimensión. No se asigna aquí un
 promedio propio de 0-100; debe basarse en la revisión honesta de las seis
-dimensiones, no en los puntajes ilustrativos de `rubrica_gate2.py`.
+dimensiones, no en los puntajes ilustrativos de `src/GATE_2/rubrica_gate2.py`.
 
 ## Comprobaciones manuales de entrega
 
@@ -102,10 +102,10 @@ dimensiones, no en los puntajes ilustrativos de `rubrica_gate2.py`.
 ## Comandos de cierre
 
 ```console
-python -m pytest test_gate2.py -v
+python -m pytest tests/test_gate2.py -v
 python -m pytest -q
 python -m src.GATE_2.preflight_rag
-python rubrica_gate2.py
+python -m src.GATE_2.rubrica_gate2
 python src/GATE_2/revision_gate_2.py --omitir-api
 git check-ignore .env
 git status

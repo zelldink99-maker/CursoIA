@@ -3,8 +3,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from ficha_datos import RUTA, cargar_desde_texto
-from verificar_ficha import verificar
+from scripts.ficha_datos import RUTA, cargar_desde_texto
+from scripts.verificar_ficha import verificar
 
 
 REVISION = Path("docs/revision_alcance.md")

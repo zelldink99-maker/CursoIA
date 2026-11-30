@@ -1,4 +1,57 @@
-﻿# Plantilla de repositorio base — Especialización en Desarrollo con IA Generativa (Accenture)
+# Plantilla de repositorio base — Especialización en Desarrollo con IA Generativa (Accenture)
+
+## Instalación y configuración
+
+Usa Python 3.11 o superior. Abre una terminal en la raíz del repositorio y crea
+un entorno virtual antes de instalar las dependencias.
+
+### Windows (PowerShell)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+### macOS
+
+Comprueba que `python3` esté disponible. Si no lo está, instálalo desde
+[python.org](https://www.python.org/downloads/macos/) o con Homebrew
+(`brew install python`). Después ejecuta:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+### Linux
+
+En Debian o Ubuntu, si falta el módulo `venv`, instálalo con
+`sudo apt install python3-venv`. Después ejecuta:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+En otras distribuciones, instala el paquete `venv` correspondiente a tu
+versión de Python si fuera necesario.
+
+La clave de Gemini es necesaria para los ejemplos que llaman al modelo, pero no
+para iniciar la API local de reportes. Para usar Gemini, edita `.env`, reemplaza
+`tu_llave_aqui` por tu clave y configura `modeloIA=gemini-3.8-flash` (o
+`modeloIA=gemini-3.5-flash`). No compartas ni subas `.env`: `.gitignore` lo
+excluye. Al terminar, puedes salir del entorno virtual con `deactivate`.
+
+> **Importante:** no instales paquetes con `pip install dotenv` ni directamente
+> en el Python del sistema. El proyecto necesita `python-dotenv`, declarado en
+> `requirements.txt`; instala con el entorno virtual activado para evitar
+> problemas de entornos administrados por el sistema.
 
 <p align="center">
   <img src="docs/IA.jpg" alt="Inteligencia artificial aplicada al desarrollo" width="800">
@@ -11,159 +64,22 @@ preguntas a la API de Gemini, la medición de latencia, la estimación del costo
 de los tokens de una respuesta y la validación local de módulos auxiliares del
 proyecto.
 
-## Ficha de diseño funcional — Bloques 33 y 34
+## Estructura del proyecto
 
-El proyecto propio está documentado en
-[docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md). La ficha
-describe los requerimientos del asistente de revisión de datos post-ETL, sus
-criterios de aceptación y el plan de construcción por hitos.
-El conjunto pequeño y reproducible para comprobar los reportes está en
-[data/ventas_prueba.csv](data/ventas_prueba.csv).
-Sus registros de ventas corresponden a noviembre de 2026.
+| Carpeta | Contenido |
+| --- | --- |
+| `src/GATE_2/` | Actividades, módulos y rúbrica del Gate 2 |
+| `servicio/` | API de reportes de calidad y ventas |
+| `scripts/` | Verificadores, resumen de la ficha y generador del diagrama |
+| `tests/` | Pruebas automatizadas y autochequeo del Gate 2 |
+| `docs/` | Guías por bloque, ficha de diseño y evidencias |
+| `data/` | Datos de prueba para los reportes |
+| `presupuesto/` y `prompts/` | Presupuesto del MVP y banco de prompts |
 
-El diagrama de arquitectura se encuentra en
-[docs/diagrama_arquitectura.png](docs/diagrama_arquitectura.png). Para
-regenerarlo desde la raíz:
 
-```console
-python scripts/generar_diagrama_arquitectura.py
-```
+## Fundamentos de Gemini
 
-Para comprobar la estructura inicial de la ficha:
-
-```console
-python verificar_ficha.py
-```
-
-Los scripts `ficha_datos.py` y `resumen_ficha.py` leen la ficha y muestran la
-cobertura de criterios, requerimientos y horas planificadas. Para verificar
-las cinco secciones y el registro de revisión cruzada:
-
-```console
-python resumen_ficha.py
-python verificar_ficha_completa.py
-```
-
-La verificación integral comprueba el formato y la coherencia del registro en
-`docs/revision_alcance.md`, incluida la identificación del revisor, la fecha,
-los hallazgos y sus decisiones.
-
-El presupuesto ilustrativo puede ajustarse y ejecutarse desde la raíz:
-
-```console
-python presupuesto/presupuesto_alcance.py
-```
-
-## API local de reportes post-ETL
-
-El paquete `servicio/` expone la funcionalidad del proyecto mediante FastAPI.
-La API calcula reportes de calidad y ventas directamente desde
-`data/ventas_prueba.csv`; no importa el cliente de Gemini ni necesita una clave
-para iniciar, mostrar la documentación o ejecutar sus pruebas.
-
-Instala las dependencias desde el entorno virtual y arranca el servidor desde
-la raíz del repositorio:
-
-```console
-python -m pip install -r requirements.txt
-uvicorn servicio.main:app --reload
-```
-
-También puedes iniciar el servidor ejecutando `python servicio/main.py`; ese
-modo no activa la recarga automática al guardar cambios.
-
-Abre <http://127.0.0.1:8000/docs> para probar los endpoints, o consulta
-`/redoc` y `/openapi.json`. La API ofrece `GET /salud` y `POST /consultas`.
-Envía una pregunta como `{"pregunta":"¿Qué problemas de calidad tiene el archivo?"}`
-para obtener conteos de calidad, o una como
-`{"pregunta":"¿Cuánto se vendió en noviembre de 2026?"}` para obtener las
-ventas del periodo con sus métricas y fuente. Las métricas se calculan sobre
-las filas válidas y únicas del CSV; si el periodo no tiene registros, el reporte
-no incluye totales numéricos.
-
-Las preguntas se recortan y deben tener entre 3 y 500 caracteres. Los errores
-previstos usan un JSON común con `codigo`, `mensaje` y, para validaciones,
-`campos`; el valor recibido no se repite en esa respuesta. Las rutas inexistentes
-devuelven 404, los métodos no admitidos 405, las entradas inválidas 422 y los
-fallos imprevistos un mensaje genérico 500. Los registros del servidor pueden
-incluir trazas de excepciones: no incluyas secretos ni datos personales en sus
-mensajes y trata esos registros como información restringida.
-
-Para verificar la documentación y los criterios de aceptación implementados,
-ejecuta desde la raíz:
-
-```console
-python verificar_servicio.py
-python -m pytest tests/test_servicio.py -q
-```
-
-La lógica de CSV vive en `servicio/logica.py`, los modelos documentados en
-`servicio/esquemas.py` y las rutas HTTP en `servicio/main.py`.
-
-## Cómo empezar
-
-Después de clonar el repositorio o descomprimir el proyecto, abre una terminal
-en la carpeta raíz. Usa Python 3.10 o superior y crea un entorno virtual para
-instalar las dependencias sin modificar la instalación global de Python.
-
-### Linux
-
-En Debian o Ubuntu, si la creación del entorno virtual falla porque no está
-instalado el módulo `venv`, instálalo con `sudo apt install python3-venv`.
-Luego ejecuta:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-cp .env.example .env
-```
-
-En otras distribuciones, instala el paquete de `venv` correspondiente a tu
-versión de Python si fuera necesario.
-
-### macOS
-
-Comprueba que Python 3 esté disponible con `python3 --version`. Si no lo está,
-instálalo desde [python.org](https://www.python.org/downloads/macos/) o con
-Homebrew (`brew install python`). Después ejecuta:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-cp .env.example .env
-```
-
-### Windows (PowerShell)
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
-
-En todos los sistemas, edita `.env` y reemplaza `tu_llave_aqui` por tu clave
-real de Gemini. Define también `modeloIA=gemini-3.8-flash` (o
-`modeloIA=gemini-3.5-flash`) para seleccionar el modelo compartido por los
-clientes del proyecto. No compartas ni subas ese archivo: `.gitignore` lo excluye.
-Cuando termines de trabajar, puedes salir del entorno virtual con `deactivate`.
-
-> **Importante:** no instales paquetes con `pip install dotenv` ni directamente
-en el Python del sistema. Este proyecto necesita `python-dotenv` (declarado
-en `requirements.txt`), y la instalación debe hacerse con el entorno virtual
-activado mediante `python -m pip install -r requirements.txt`. Esto también
-evita el error `externally-managed-environment` de distribuciones Linux que
-aplican PEP 668.
-
-## Requisitos
-
-- Python 3.10 o superior.
-- Una clave de API de Gemini.
-- Conexión a internet para consultar la API real.
-
-## Medir latencia y costo
+### Medir latencia y costo
 
 Desde la raíz del repositorio ejecuta:
 
@@ -179,7 +95,7 @@ predeterminado es `gemini-3.8-flash`. Ejecuta el archivo directamente como se
 muestra; no uses `-m src.GATE_2.latencia`, ya que sus imports de módulos
 hermanos no están configurados para la ejecución como módulo de paquete.
 
-## Consultar tokens de una respuesta
+### Consultar tokens de una respuesta
 
 La respuesta JSON de Gemini se conserva completa al volver de
 `enviar_peticion`; además del contenido generado puede incluir `usageMetadata`
@@ -196,7 +112,7 @@ las constantes actuales de 3.8 Flash. Consulta
 El modelo aceptado y el factory común de LangChain se prueban sin red con
 `python -m pytest tests/test_configuracion.py -q`.
 
-## Cliente modular: reintentos y costo por operación
+### Cliente modular: reintentos y costo por operación
 
 El cliente `src/GATE_2/cliente.py` ofrece `consultar_modelo(pregunta)` como
 interfaz única: valida y arma la solicitud, consulta Gemini, extrae el texto y
@@ -222,7 +138,7 @@ reintenta errores de autenticación (401/403) ni otros errores HTTP permanentes.
 El envío conserva la clave en el encabezado y usa el timeout de 30 segundos de
 `monolitico.py`.
 
-### Flujo principal de producción: una consulta
+#### Flujo principal de producción: una consulta
 
 Desde la raíz, ejecuta el único flujo principal de consulta. Llama una vez a
 `consultar_modelo`, imprime la respuesta y el costo acumulado:
@@ -235,7 +151,7 @@ python -m src.GATE_2.cliente
 `consumir_gemini.py` como interfaz de compatibilidad; ambos delegan en este
 mismo cliente. Para nuevas ejecuciones, usa el comando anterior.
 
-### Ensayo de diez consultas (evaluación, no producción)
+#### Ensayo de diez consultas (evaluación, no producción)
 
 Para ejecutar las diez preguntas de prueba (cada una puede generar costo), usa
 desde la raíz:
@@ -375,7 +291,7 @@ python -m pytest tests/test_evaluar_metricas.py -q
 python -m pytest tests/test_revisar_cualitativamente.py -q
 ```
 
-## LangChain: primera chain de tres pasos (Bloque 18)
+## Bloque 18 — LangChain: primera chain de tres pasos
 
 El proyecto incluye `src/GATE_2/cadena_tres_pasos.py`, que transforma texto
 técnico mediante tres etapas encadenadas:
@@ -408,7 +324,7 @@ modelo, que pueden generar costo. Para probarla sin red ni credenciales:
 python -m pytest tests/test_cadena_tres_pasos.py -q
 ```
 
-## LangChain: enrutamiento condicional (Bloque 19)
+## Bloque 19 — LangChain: enrutamiento condicional
 
 `src/GATE_2/enrutamiento.py` clasifica mensajes de soporte como `pregunta`,
 `queja` o `sugerencia`, normaliza la clasificación y dirige el mensaje a un
@@ -433,11 +349,13 @@ red ni credenciales:
 python -m pytest tests/test_orquestacion.py -q
 ```
 
+## Bloque 20 — Manejo de errores en la orquestación
+
 El manejo de errores, el checklist completo y los casos de diagnóstico del
 Bloque 20 están documentados en
 [docs/bloque-20-manejo-errores-orquestacion.md](docs/bloque-20-manejo-errores-orquestacion.md).
 
-## LangChain: primer agente con herramientas (Bloque 21)
+## Bloque 21 — LangChain: primer agente con herramientas
 
 `src/GATE_2/agente_con_herramientas.py` construye un agente de soporte con dos
 herramientas: búsqueda de documentación del proyecto y estimación del costo
@@ -463,7 +381,7 @@ simulado y no requieren credenciales ni conexión:
 python -m pytest tests/test_agente_con_herramientas.py -q
 ```
 
-## LangChain: herramienta estructurada y memoria (Bloque 22)
+## Bloque 22 — LangChain: herramienta estructurada y memoria
 
 El agente también valida los argumentos del cálculo de tokens mediante un
 `args_schema` de Pydantic 2, con descripciones por campo y el nombre explícito
@@ -479,7 +397,7 @@ anterior verifican la validación del esquema, la memoria y el aislamiento de
 sesiones sin llamar a Gemini. Consulta la guía en
 [docs/bloque-22-herramienta-estructurada-memoria.md](docs/bloque-22-herramienta-estructurada-memoria.md).
 
-## LangChain: autonomía y revisión de trazas (Bloque 23)
+## Bloque 23 — LangChain: autonomía y revisión de trazas
 
 El agente guarda las entradas, herramientas, argumentos, observaciones y
 respuestas en `trazas_agente.jsonl`. Como sus herramientas actuales solo
@@ -499,7 +417,7 @@ Las pruebas del registro y el análisis no llaman a Gemini:
 python -m pytest tests/test_trazas_agente.py -q
 ```
 
-## RAG: indexación del corpus y embeddings (Bloque 24)
+## Bloque 24 — RAG: indexación del corpus y embeddings
 
 `src/GATE_2/indexar_corpus.py` divide cinco documentos cortos del proyecto con
 `RecursiveCharacterTextSplitter`, los vectoriza con `gemini-embedding-001` y
@@ -529,6 +447,8 @@ llamadas a Gemini:
 python -m pytest tests/test_indexar_corpus.py -q
 ```
 
+## Bloque 25 — Réplica del corpus de ejemplo
+
 La réplica guiada del Bloque 25 usa una colección y carpeta diferentes para no
 mezclarse con el corpus del proyecto. Su guía contiene los pasos, el resultado
 esperado y el troubleshooting de instalaciones, clave, cuota, persistencia y
@@ -549,7 +469,7 @@ python -m pytest tests/test_replica_corpus_ejemplo.py -q
 Consulta [docs/bloque-25-replica-corpus-ejemplo.md](docs/bloque-25-replica-corpus-ejemplo.md)
 para los pasos detallados y la guía de troubleshooting de vector stores.
 
-### Bloque 26: recuperar contexto y responder con citas
+## Bloque 26 — recuperar contexto y responder con citas
 
 `src/GATE_2/recuperacion_citas.py` reindexa el corpus del proyecto con sus
 metadatos, recupera los fragmentos pertinentes y consulta el modelo configurado
@@ -567,7 +487,7 @@ cuota. Las pruebas usan dobles locales y no llaman a Gemini.
 Consulta [la guía del Bloque 26](docs/bloque-26-recuperacion-rag.md) para el
 flujo, la validación de citas y los problemas frecuentes.
 
-### Evaluar recuperación y registrar latencia/costo (Bloques 27-28)
+## Bloque 27 — Evaluar la recuperación RAG
 
 `src/GATE_2/evaluar_recuperacion.py` calcula precisión, recall y F1 por
 pregunta para diez casos etiquetados sobre el corpus actual. La evaluación
@@ -585,6 +505,8 @@ python -m pytest tests/test_evaluacion_recuperacion.py -q
 La medición actual del corpus (10 preguntas) favorece `k=1`; ese es también
 el valor por defecto del servicio. Compara los valores explícitos cuando cambie
 el corpus o sus etiquetas.
+
+## Bloque 28 — Registrar latencia y costo RAG
 
 `src/GATE_2/registro_rag.py` mide embedding+búsqueda y generación, y guarda los
 tokens reales de `usage_metadata` junto con el costo estimado en USD según las
@@ -610,52 +532,7 @@ pruebas enfocadas usan datos simulados sin red. Consulta las guías de
 [latencia y costo RAG](docs/bloque-28-latencia-costo-rag.md) para etiquetas,
 interpretación de resultados, comparación de `k` y solución de problemas.
 
-## Gate 2: autochequeo integrado y rúbrica
-
-El autochequeo de la raíz conecta el indexador Chroma, el servicio de
-recuperación/citación, el registro de trazas y el grafo real de LangGraph. Las
-cuatro pruebas usan embeddings y generación simulados, un índice temporal y no
-requieren red ni credenciales:
-
-```console
-python -m pytest test_gate2.py -v
-```
-
-Con `-v`, pytest imprime el nombre de cada prueba. En esta versión son
-`test_1_pipeline_indexa_recupera_y_responde_sin_excepciones`,
-`test_2_respuesta_cita_una_fuente_recuperada`,
-`test_3_registro_no_persiste_consulta_ni_pii` y
-`test_4_supervision_pausa_y_reanuda_con_decision_humana`. El encabezado de
-sesión, los datos de plataforma y el tiempo total dependen de la versión de
-pytest, sus plugins y el equipo; por eso una salida de ejemplo puede no
-coincidir carácter por carácter con la consola.
-
-La respuesta usa citas numeradas (`[1]`) y el mapa `fuentes` asocia cada número
-con el archivo recuperado. El registro JSONL contiene solo la longitud de la
-pregunta, conteos, tiempos, tokens, costo estimado y `trace_id`; no persiste la
-pregunta, la respuesta ni el contenido de documentos. Para comprobar la
-integración con Gemini real, ejecuta una consulta individual:
-
-```console
-python -m src.GATE_2.registro_rag --pregunta "¿Qué errores reintenta el cliente?" --k 3
-```
-
-Esta llamada usa Gemini para el embedding y la generación, puede consumir cuota
-y agrega un registro local. Si no hay clave válida, deja la comprobación real
-como pendiente; no reemplaces tokens o costos ausentes con valores simulados.
-
-La función `rubrica_gate2.py` valida los seis puntajes, calcula el promedio
-ponderado y fuerza los cuatro criterios no compensables:
-
-```console
-python rubrica_gate2.py
-```
-
-Antes de entregar, sigue el [checklist verificable del Gate 2](docs/checklist_gate2.md).
-Incluye el estado de las pruebas locales, las evidencias del corpus propio y
-las comprobaciones que requieren la clave de API o una entrega Git.
-
-### Personalización y dataset de tuning (Bloque 29)
+## Bloque 29 — Personalización y dataset de tuning
 
 El Bloque 29 compara RAG, fine-tuning completo, PEFT y soft-prompting, y
 presenta un dataset de ejemplo para aprender un formato de clasificación
@@ -674,7 +551,7 @@ y puede generar costo; no se ejecuta en este proyecto. La guía incluye el flujo
 de trabajo, criterios de elección, ejercicio propio y errores frecuentes:
 [docs/bloque-29-personalizacion-modelos.md](docs/bloque-29-personalizacion-modelos.md).
 
-### Decisión de personalización (Bloque 30)
+## Bloque 30 — Decisión de personalización
 
 El Bloque 30 estima el costo humano del etiquetado, compara RAG, fine-tuning
 completo y PEFT con un método que informa empates, y genera el esqueleto de la
@@ -698,26 +575,7 @@ La consulta de estadísticas de un trabajo de tuning existente es opcional y no
 inicia entrenamiento. La guía completa y los ejercicios están en
 [docs/bloque-30-decision-personalizacion.md](docs/bloque-30-decision-personalizacion.md).
 
-### Bloque 32: unidad completa de versionado, supervisión y riesgos
-
-El Bloque 32 reúne en un solo archivo la actividad completa, sin llamadas a
-Gemini. Ejecuta el versionado y diff del prompt, el punto de supervisión con
-LangGraph y la matriz de cinco riesgos:
-
-```console
-python -m src.GATE_2.unidad_completa_supervision
-```
-
-La salida incluye huellas inicial y nueva, el diff, el punto pendiente,
-la activación aprobada y los riesgos ordenados por puntaje.
-
-El módulo está localizado en `src/GATE_2/unidad_completa_supervision.py` y se
-ejecuta por el nombre del paquete. No requiere Gemini ni genera archivos.
-
-La entrega detallada y el significado de cada salida están en
-[docs/bloque-32-supervision-matriz.md](docs/bloque-32-supervision-matriz.md).
-
-### Seguridad, trazas y supervisión humana (Bloque 31)
+## Bloque 31 — Seguridad, trazas y supervisión humana
 
 El Bloque 31 separa roles y delimita contexto no confiable en RAG, filtra
 patrones conocidos de inyección, correlaciona callbacks y registra consultas
@@ -746,6 +604,154 @@ pruebas y la matriz de riesgos no llaman a servicios externos. La guía con el
 flujo de aprobación, límites, ejemplo de callbacks y política de logs está en
 [docs/bloque-31-seguridad-trazas-supervision.md](docs/bloque-31-seguridad-trazas-supervision.md).
 
+## Bloque 32 — unidad completa de versionado, supervisión y riesgos
+
+El Bloque 32 reúne en un solo archivo la actividad completa, sin llamadas a
+Gemini. Ejecuta el versionado y diff del prompt, el punto de supervisión con
+LangGraph y la matriz de cinco riesgos:
+
+```console
+python -m src.GATE_2.unidad_completa_supervision
+```
+
+La salida incluye huellas inicial y nueva, el diff, el punto pendiente,
+la activación aprobada y los riesgos ordenados por puntaje.
+
+El módulo está localizado en `src/GATE_2/unidad_completa_supervision.py` y se
+ejecuta por el nombre del paquete. No requiere Gemini ni genera archivos.
+
+La entrega detallada y el significado de cada salida están en
+[docs/bloque-32-supervision-matriz.md](docs/bloque-32-supervision-matriz.md).
+
+## Bloques 33 y 34 — Ficha de diseño funcional
+
+El proyecto propio está documentado en
+[docs/ficha_diseno_funcional.md](docs/ficha_diseno_funcional.md). La ficha
+describe los requerimientos del asistente de revisión de datos post-ETL, sus
+criterios de aceptación y el plan de construcción por hitos.
+El conjunto pequeño y reproducible para comprobar los reportes está en
+[data/ventas_prueba.csv](data/ventas_prueba.csv).
+Sus registros de ventas corresponden a noviembre de 2026.
+
+El diagrama de arquitectura se encuentra en
+[docs/diagrama_arquitectura.png](docs/diagrama_arquitectura.png). Para
+regenerarlo desde la raíz:
+
+```console
+python scripts/generar_diagrama_arquitectura.py
+```
+
+Para comprobar la estructura inicial de la ficha:
+
+```console
+python -m scripts.verificar_ficha
+```
+
+Los scripts `scripts/ficha_datos.py` y `scripts/resumen_ficha.py` leen la ficha y muestran la
+cobertura de criterios, requerimientos y horas planificadas. Para verificar
+las cinco secciones y el registro de revisión cruzada:
+
+```console
+python -m scripts.resumen_ficha
+python -m scripts.verificar_ficha_completa
+```
+
+La verificación integral comprueba el formato y la coherencia del registro en
+`docs/revision_alcance.md`, incluida la identificación del revisor, la fecha,
+los hallazgos y sus decisiones.
+
+El presupuesto ilustrativo puede ajustarse y ejecutarse desde la raíz:
+
+```console
+python presupuesto/presupuesto_alcance.py
+```
+
+## API local de reportes post-ETL
+
+El paquete `servicio/` expone la funcionalidad del proyecto mediante FastAPI.
+La API calcula reportes de calidad y ventas directamente desde
+`data/ventas_prueba.csv`; no importa el cliente de Gemini ni necesita una clave
+para iniciar, mostrar la documentación o ejecutar sus pruebas.
+
+Con el entorno virtual activado, arranca el servidor desde la raíz del repositorio.
+
+```console
+python -m uvicorn servicio.main:app --reload
+```
+
+Abre <http://127.0.0.1:8000/docs> para probar los endpoints, o consulta
+`/redoc` y `/openapi.json`. La API ofrece `GET /salud` y `POST /consultas`.
+Envía una pregunta como `{"pregunta":"¿Qué problemas de calidad tiene el archivo?"}`
+para obtener conteos de calidad, o una como
+`{"pregunta":"¿Cuánto se vendió en noviembre de 2026?"}` para obtener las
+ventas del periodo con sus métricas y fuente. Las métricas se calculan sobre
+las filas válidas y únicas del CSV; si el periodo no tiene registros, el reporte
+no incluye totales numéricos.
+
+Las preguntas se recortan y deben tener entre 3 y 500 caracteres. Los errores
+previstos usan un JSON común con `codigo`, `mensaje` y, para validaciones,
+`campos`; el valor recibido no se repite en esa respuesta. Las rutas inexistentes
+devuelven 404, los métodos no admitidos 405, las entradas inválidas 422 y los
+fallos imprevistos un mensaje genérico 500. Los registros del servidor pueden
+incluir trazas de excepciones: no incluyas secretos ni datos personales en sus
+mensajes y trata esos registros como información restringida.
+
+Para verificar la documentación y los criterios de aceptación implementados,
+ejecuta desde la raíz:
+
+```console
+python -m scripts.verificar_servicio
+python -m pytest tests/test_servicio.py -q
+```
+
+La lógica de CSV vive en `servicio/logica.py`, los modelos documentados en
+`servicio/esquemas.py` y las rutas HTTP en `servicio/main.py`.
+
+## Gate 2: autochequeo integrado y rúbrica
+
+El autochequeo de Gate 2 conecta el indexador Chroma, el servicio de
+recuperación/citación, el registro de trazas y el grafo real de LangGraph. Las
+cuatro pruebas usan embeddings y generación simulados, un índice temporal y no
+requieren red ni credenciales:
+
+```console
+python -m pytest tests/test_gate2.py -v
+```
+
+Con `-v`, pytest imprime el nombre de cada prueba. En esta versión son
+`test_1_pipeline_indexa_recupera_y_responde_sin_excepciones`,
+`test_2_respuesta_cita_una_fuente_recuperada`,
+`test_3_registro_no_persiste_consulta_ni_pii` y
+`test_4_supervision_pausa_y_reanuda_con_decision_humana`. El encabezado de
+sesión, los datos de plataforma y el tiempo total dependen de la versión de
+pytest, sus plugins y el equipo; por eso una salida de ejemplo puede no
+coincidir carácter por carácter con la consola.
+
+La respuesta usa citas numeradas (`[1]`) y el mapa `fuentes` asocia cada número
+con el archivo recuperado. El registro JSONL contiene solo la longitud de la
+pregunta, conteos, tiempos, tokens, costo estimado y `trace_id`; no persiste la
+pregunta, la respuesta ni el contenido de documentos. Para comprobar la
+integración con Gemini real, ejecuta una consulta individual:
+
+```console
+python -m src.GATE_2.registro_rag --pregunta "¿Qué errores reintenta el cliente?" --k 3
+```
+
+Esta llamada usa Gemini para el embedding y la generación, puede consumir cuota
+y agrega un registro local. Si no hay clave válida, deja la comprobación real
+como pendiente; no reemplaces tokens o costos ausentes con valores simulados.
+
+La función `src/GATE_2/rubrica_gate2.py` valida los seis puntajes, calcula el promedio
+ponderado y fuerza los cuatro criterios no compensables:
+
+```console
+python -m src.GATE_2.rubrica_gate2
+```
+
+Antes de entregar, sigue el [checklist verificable del Gate 2](docs/checklist_gate2.md).
+Incluye el estado de las pruebas locales, las evidencias del corpus propio y
+las comprobaciones que requieren la clave de API o una entrega Git.
+
 ## Verificaciones y revisión de GATE_2
 
 Hay dos verificaciones distintas; una no sustituye a la otra.
@@ -755,7 +761,7 @@ Hay dos verificaciones distintas; una no sustituye a la otra.
 Ejecuta desde la raíz:
 
 ```console
-python -m pytest test_gate2.py -v
+python -m pytest tests/test_gate2.py -v
 ```
 
 Estas cuatro pruebas locales comprueban el pipeline de punta a punta con
@@ -781,7 +787,7 @@ Este verificador describe los módulos y el banco de prompts, valida sintaxis,
 dependencias, imports y credenciales, y ejecuta comprobaciones locales
 simuladas de otros componentes. Algunas actividades históricas requieren
 resultados, revisión manual o hallazgos documentados; por eso puede terminar
-con estado distinto de cero aunque `test_gate2.py` pase.
+con estado distinto de cero aunque `tests/test_gate2.py` pase.
 
 Para omitir las comprobaciones que llaman a la API:
 

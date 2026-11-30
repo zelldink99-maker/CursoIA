@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from verificar_ficha import RUTA, leer_secciones
+from scripts.verificar_ficha import RUTA, leer_secciones
 
 
 NUMERO = r"(\d+(?:[.,]\d+)?)"
