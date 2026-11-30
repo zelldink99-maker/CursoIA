@@ -7,13 +7,46 @@ from fastapi import FastAPI
 
 if __package__:
     from . import logica
-    from .esquemas import Consulta, Reporte, Respuesta
+    from .errores import registrar
+    from .esquemas import (
+        Consulta,
+        ErrorRespuesta,
+        Reporte,
+        Respuesta,
+    )
 else:
     project_root = Path(__file__).resolve().parents[1]
     if str(project_root) not in sys.path:
         sys.path.insert(0, str(project_root))
     from servicio import logica
-    from servicio.esquemas import Consulta, Reporte, Respuesta
+    from servicio.errores import registrar
+    from servicio.esquemas import (
+        Consulta,
+        ErrorRespuesta,
+        Reporte,
+        Respuesta,
+    )
+
+ERRORES_HTTP = {
+    404: {
+        "model": ErrorRespuesta,
+        "description": "La ruta solicitada no existe.",
+    },
+    405: {
+        "model": ErrorRespuesta,
+        "description": "El método HTTP no está permitido.",
+    },
+    500: {
+        "model": ErrorRespuesta,
+        "description": "Error interno no previsto.",
+    },
+}
+ERROR_ENTRADA = {
+    422: {
+        "model": ErrorRespuesta,
+        "description": "La entrada no cumple las reglas de validación.",
+    }
+}
 
 app = FastAPI(
     title="Asistente de revision de datos post-ETL",
@@ -23,12 +56,14 @@ app = FastAPI(
         "data/ventas_prueba.csv."
     ),
 )
+registrar(app)
 
 
 @app.get(
     "/salud",
     tags=["sistema"],
     summary="Comprobar el servicio",
+    responses=ERRORES_HTTP,
 )
 def salud() -> dict[str, str]:
     """Indica si la API esta disponible."""
@@ -40,6 +75,7 @@ def salud() -> dict[str, str]:
     response_model=Respuesta,
     tags=["consultas"],
     summary="Generar un reporte",
+    responses={**ERRORES_HTTP, **ERROR_ENTRADA},
 )
 def consultar(consulta: Consulta) -> Respuesta:
     """Clasifica la pregunta y devuelve el reporte calculado con su fuente."""

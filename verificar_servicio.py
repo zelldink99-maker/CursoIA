@@ -31,7 +31,13 @@ def docs_navegables() -> tuple[bool, str]:
 
 def campos_documentados() -> tuple[bool, str]:
     esquemas = esquema()["components"]["schemas"]
-    nombres = ("Consulta", "Reporte", "Respuesta")
+    nombres = (
+        "Consulta",
+        "Reporte",
+        "Respuesta",
+        "CampoInvalido",
+        "ErrorRespuesta",
+    )
     sin_descripcion = [
         f"{nombre}.{campo}"
         for nombre in nombres
@@ -155,6 +161,36 @@ def ca_06() -> tuple[bool, str]:
     return ok, f"periodo: {reporte['periodo']}, metricas: {metricas}"
 
 
+def errores_de_entrada() -> tuple[bool, str]:
+    respuesta = cliente.post("/consultas", json={"pregunta": ""})
+    datos = respuesta.json()
+    campos = datos.get("campos", [])
+    ok = (
+        respuesta.status_code == 422
+        and datos.get("codigo") == "entrada_invalida"
+        and campos
+        and campos[0].get("campo") == "pregunta"
+        and "input" not in respuesta.text
+    )
+    return ok, f"estado {respuesta.status_code}, cuerpo: {datos}"
+
+
+def errores_http() -> tuple[bool, str]:
+    no_encontrada = cliente.get("/ruta-inexistente")
+    metodo_incorrecto = cliente.get("/consultas")
+    ok = (
+        no_encontrada.status_code == 404
+        and no_encontrada.json().get("codigo") == "no_encontrado"
+        and metodo_incorrecto.status_code == 405
+        and metodo_incorrecto.json().get("codigo")
+        == "metodo_no_permitido"
+    )
+    return (
+        ok,
+        f"404: {no_encontrada.json()}; 405: {metodo_incorrecto.json()}",
+    )
+
+
 COMPROBACIONES = [
     ("DOC-1", "documentacion navegable", docs_navegables),
     ("DOC-2", "campos documentados", campos_documentados),
@@ -164,6 +200,8 @@ COMPROBACIONES = [
     ("CA-04", "clasificacion del reporte", ca_04),
     ("CA-05", "periodo y metricas", ca_05),
     ("CA-06", "periodo sin datos", ca_06),
+    ("ERR-01", "entrada invalida protegida", errores_de_entrada),
+    ("ERR-02", "errores HTTP normalizados", errores_http),
 ]
 
 
