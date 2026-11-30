@@ -34,3 +34,6 @@ prompts/versiones_prompt.jsonl
 prompts/registro_resultados.json
 vectorstore/
 vectorstore_ejemplo/
+
+# Cuerpo temporal de curl (Bloque 36)
+/cuerpo.json

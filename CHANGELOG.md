@@ -17,6 +17,12 @@ Responsable: Igor Inostroza
 
 ### Añadido
 
+- Actividad core del Bloque 36: suite parametrizada en `tests/test_api.py`,
+  control de cobertura y generaci?n del registro Markdown por HTTP real,
+  con encabezado compacto y una tabla de seis columnas.
+- Versiones de la actividad fijadas en `requirements.txt`, incluidas
+  Pydantic 2.13.3 y pytest 9.1.1.
+
 - Bloque 36: tabla compartida de 14 casos para la API post-ETL, cliente
   HTTP externo con httpx2 y guía para reproducir las pruebas con curl o
   un cliente gráfico.

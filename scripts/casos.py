@@ -4,19 +4,19 @@ import json
 
 CASOS = [
     {
-        "id": "V-01", "descripcion": "reporte de ventas de noviembre de 2026",
+        "id": "V-01", "descripcion": "CA-03: total de ventas de noviembre de 2026",
         "metodo": "POST", "ruta": "/consultas",
         "json": {"pregunta": "¿Cuánto se vendió en noviembre de 2026?"},
         "estado": 200, "contiene": '"ventas_totales":300',
     },
     {
-        "id": "V-02", "descripcion": "reporte de calidad con fuente",
+        "id": "V-02", "descripcion": "CA-11: fuente del reporte de calidad",
         "metodo": "POST", "ruta": "/consultas",
         "json": {"pregunta": "¿Qué problemas de calidad tiene el archivo?"},
         "estado": 200, "contiene": '"fuentes":["data/ventas_prueba.csv"]',
     },
     {
-        "id": "V-03", "descripcion": "periodo sin ventas",
+        "id": "V-03", "descripcion": "CA-06: periodo sin ventas, con m?tricas vac?as",
         "metodo": "POST", "ruta": "/consultas",
         "json": {"pregunta": "Ventas de noviembre de 2027"},
         "estado": 200, "contiene": '"metricas":{}',
