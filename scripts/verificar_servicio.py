@@ -1,9 +1,16 @@
 """Verifica la documentacion y los criterios funcionales del servicio."""
 
+import sys
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
+
+if not __package__:
+    project_root = Path(__file__).resolve().parents[1]
+    if str(project_root) not in sys.path:
+        sys.path.insert(0, str(project_root))
 
 from servicio.main import app
 

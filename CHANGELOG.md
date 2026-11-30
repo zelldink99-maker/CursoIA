@@ -2,7 +2,7 @@
 
 Los cambios importantes del proyecto se documentan en este archivo.
 
-## [No publicado] - 2026-11-30
+## Igor Inostroza - 2026-11-30
 
 Responsable: Igor Inostroza
 
@@ -17,17 +17,23 @@ Responsable: Igor Inostroza
 
 ### Añadido
 
+- Bloque 36: tabla compartida de 14 casos para la API post-ETL, cliente
+  HTTP externo con httpx2 y guía para reproducir las pruebas con curl o
+  un cliente gráfico.
+
 - La API de reportes post-ETL documenta sus endpoints y un formato común
   de errores. Incluye comprobaciones locales de documentación, ventas y
   calidad de datos.
 
 ### Validación
 
+- Bloque 36: 14 de 14 casos por HTTP real, 227 pruebas en pytest y
+  salida 1 con una regresión simulada o el servidor apagado.
 - Pasaron las 213 pruebas de `tests/` y las 10 comprobaciones de
   `python -m scripts.verificar_servicio`.
 
 
-## [No publicado] - 2026-11-25
+## Igor Inostroza - 2026-11-25
 
 Responsable: Igor Inostroza
 
@@ -128,7 +134,7 @@ Responsable: Igor Inostroza
   demanda con `gemini-3.8-flash`). Una consulta adicional con el SDK actualizado
   agotó un timeout de 25 s; no se inventaron resultados ni revisiones.
 
-## [No publicado] - 2026-11-19
+## Igor Inostroza - 2026-11-19
 
 Responsable: Igor Inostroza
 
@@ -205,7 +211,7 @@ Responsable: Igor Inostroza
 - El verificador local renombrado se ejecutó con `--omitir-api`.
 - Las pruebas completas no hicieron llamadas reales a Gemini.
 
-## [No publicado] - 2026-11-16
+## Igor Inostroza - 2026-11-16
 
 Responsable: Igor Inostroza
 

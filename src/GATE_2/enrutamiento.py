@@ -14,7 +14,10 @@ from langchain_core.runnables import (
     RunnablePassthrough,
 )
 
-from .configuracion import crear_chat_modelo
+if __package__:
+    from .configuracion import crear_chat_modelo
+else:
+    from configuracion import crear_chat_modelo
 
 logger = logging.getLogger(__name__)
 

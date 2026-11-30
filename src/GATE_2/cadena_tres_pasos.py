@@ -8,7 +8,10 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import PromptTemplate
 from langchain_core.runnables import Runnable, RunnableLambda
 
-from .configuracion import crear_chat_modelo
+if __package__:
+    from .configuracion import crear_chat_modelo
+else:
+    from configuracion import crear_chat_modelo
 
 
 def _envolver_puntos(puntos: str) -> dict[str, str]:

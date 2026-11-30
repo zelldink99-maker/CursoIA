@@ -1,7 +1,10 @@
 import sys
 from pathlib import Path
 
-from scripts.ficha_datos import RUTA, cargar
+if __package__:
+    from .ficha_datos import RUTA, cargar
+else:
+    from ficha_datos import RUTA, cargar
 
 
 def lista(elementos):
