@@ -81,6 +81,14 @@ ventas del periodo con sus métricas y fuente. Las métricas se calculan sobre
 las filas válidas y únicas del CSV; si el periodo no tiene registros, el reporte
 no incluye totales numéricos.
 
+Las preguntas se recortan y deben tener entre 3 y 500 caracteres. Los errores
+previstos usan un JSON común con `codigo`, `mensaje` y, para validaciones,
+`campos`; el valor recibido no se repite en esa respuesta. Las rutas inexistentes
+devuelven 404, los métodos no admitidos 405, las entradas inválidas 422 y los
+fallos imprevistos un mensaje genérico 500. Los registros del servidor pueden
+incluir trazas de excepciones: no incluyas secretos ni datos personales en sus
+mensajes y trata esos registros como información restringida.
+
 Para verificar la documentación y los criterios de aceptación implementados,
 ejecuta desde la raíz:
 

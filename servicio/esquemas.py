@@ -2,25 +2,23 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Consulta(BaseModel):
     """Pregunta enviada por quien consume el servicio."""
 
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     pregunta: str = Field(
-        min_length=1,
-        description="Pregunta sobre la calidad o las ventas del archivo.",
+        min_length=3,
+        max_length=500,
+        description=(
+            "Pregunta sobre la calidad o las ventas del archivo, "
+            "entre 3 y 500 caracteres."
+        ),
         examples=["¿Cuánto se vendió en noviembre de 2026?"],
     )
-
-    @field_validator("pregunta")
-    @classmethod
-    def validar_pregunta_no_vacia(cls, pregunta: str) -> str:
-        pregunta = pregunta.strip()
-        if not pregunta:
-            raise ValueError("La pregunta no puede estar vacia.")
-        return pregunta
 
 
 class Reporte(BaseModel):
@@ -53,4 +51,34 @@ class Respuesta(BaseModel):
     fuentes: list[str] = Field(
         description="Archivos de datos utilizados para calcular el reporte.",
         examples=[["data/ventas_prueba.csv"]],
+    )
+
+
+class CampoInvalido(BaseModel):
+    """Detalle de una regla incumplida en la petición."""
+
+    campo: str = Field(
+        description="Nombre del campo que no cumple las reglas.",
+        examples=["pregunta"],
+    )
+    problema: str = Field(
+        description="Regla que debe corregir quien consume la API.",
+        examples=["String should have at least 3 characters"],
+    )
+
+
+class ErrorRespuesta(BaseModel):
+    """Formato común de los errores HTTP devueltos por la API."""
+
+    codigo: str = Field(
+        description="Código estable que identifica el tipo de error.",
+        examples=["entrada_invalida"],
+    )
+    mensaje: str = Field(
+        description="Explicación segura y legible del error.",
+        examples=["La petición no cumple el formato esperado."],
+    )
+    campos: list[CampoInvalido] | None = Field(
+        default=None,
+        description="Detalles de validación, si el error corresponde a entradas.",
     )
