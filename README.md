@@ -54,6 +54,44 @@ El presupuesto ilustrativo puede ajustarse y ejecutarse desde la raíz:
 python presupuesto/presupuesto_alcance.py
 ```
 
+## API local de reportes post-ETL
+
+El paquete `servicio/` expone la funcionalidad del proyecto mediante FastAPI.
+La API calcula reportes de calidad y ventas directamente desde
+`data/ventas_prueba.csv`; no importa el cliente de Gemini ni necesita una clave
+para iniciar, mostrar la documentación o ejecutar sus pruebas.
+
+Instala las dependencias desde el entorno virtual y arranca el servidor desde
+la raíz del repositorio:
+
+```console
+python -m pip install -r requirements.txt
+uvicorn servicio.main:app --reload
+```
+
+También puedes iniciar el servidor ejecutando `python servicio/main.py`; ese
+modo no activa la recarga automática al guardar cambios.
+
+Abre <http://127.0.0.1:8000/docs> para probar los endpoints, o consulta
+`/redoc` y `/openapi.json`. La API ofrece `GET /salud` y `POST /consultas`.
+Envía una pregunta como `{"pregunta":"¿Qué problemas de calidad tiene el archivo?"}`
+para obtener conteos de calidad, o una como
+`{"pregunta":"¿Cuánto se vendió en noviembre de 2026?"}` para obtener las
+ventas del periodo con sus métricas y fuente. Las métricas se calculan sobre
+las filas válidas y únicas del CSV; si el periodo no tiene registros, el reporte
+no incluye totales numéricos.
+
+Para verificar la documentación y los criterios de aceptación implementados,
+ejecuta desde la raíz:
+
+```console
+python verificar_servicio.py
+python -m pytest tests/test_servicio.py -q
+```
+
+La lógica de CSV vive en `servicio/logica.py`, los modelos documentados en
+`servicio/esquemas.py` y las rutas HTTP en `servicio/main.py`.
+
 ## Cómo empezar
 
 Después de clonar el repositorio o descomprimir el proyecto, abre una terminal
