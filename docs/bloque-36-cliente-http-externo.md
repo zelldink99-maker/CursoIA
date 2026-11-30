@@ -69,7 +69,7 @@ como lista, método incorrecto y ruta inexistente.
 
 ```console
 python -m scripts.cliente_externo
-python -m pytest tests/test_servicio.py -q
+python -m pytest tests/test_api.py -q
 ```
 
 El cliente externo usa `httpx2`, comprueba primero `/salud` e imprime el
@@ -91,3 +91,25 @@ Si apagas Uvicorn o indicas un puerto sin servicio, el cliente muestra un
 mensaje de conexión y termina con código `1`. Si el servidor responde pero
 falla un caso, revisa la ruta, el código de estado y el detalle que imprime el
 cliente.
+
+## 4. Actividad core y evidencia para Gate 3
+
+Ejecuta la tabla compartida desde dentro y desde fuera. Los dos ?ltimos
+comandos requieren Uvicorn en ejecuci?n.
+
+```console
+python -m pytest tests/test_api.py -q
+python -m scripts.cliente_externo
+python -m scripts.registrar_pruebas
+```
+
+El registrador exige al menos tres casos v?lidos, cinco inv?lidos y cobertura
+de 404, 405 y 422. Si falta cobertura o falla la conexi?n, termina con c?digo
+1 y conserva el registro anterior. Si completa las peticiones, escribe el
+[registro de pruebas](registro_pruebas.md) con la fecha, el servicio y el
+resultado en l?neas consecutivas, seguidos de una tabla de seis columnas
+con una fila por caso. Si alguna
+fila indica FALLA, el c?digo de salida tambi?n es 1.
+
+El 404 de la API de reportes corresponde a una ruta inexistente. Una consulta
+por un mes sin ventas devuelve 200 con m?tricas vac?as, seg?n CA-06.

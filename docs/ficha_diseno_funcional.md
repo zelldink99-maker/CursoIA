@@ -46,7 +46,7 @@ Empaquetado: imagen Docker que ejecuta el servicio y recibe como entrada los dat
 El flujo comienza con un archivo CSV simulado. El proceso ETL conserva los datos procesados y las filas rechazadas con sus motivos. La persona envia una pregunta al servicio FastAPI. LangGraph selecciona el reporte, consulta las metricas o los conteos necesarios y usa las definiciones almacenadas en Chroma. Las funciones controladas producen los indicadores para evitar que el modelo invente valores; la respuesta vuelve al usuario como JSON.
 
 ## 4. Criterios de aceptacion
-- CA-01 (RF-01): Al enviar `{"pregunta":"ventas de noviembre de 2026"}` a `POST /consultar`, el servicio responde HTTP 200 con `Content-Type: application/json` y las claves `respuesta` y `fuentes`.
+- CA-01 (RF-01): Al enviar `{"pregunta":"ventas de noviembre de 2026"}` a `POST /consultas`, el servicio responde HTTP 200 con `Content-Type: application/json` y las claves `respuesta` y `fuentes`.
 - CA-02 (RF-02): Para `data/ventas_prueba.csv`, el reporte de calidad indica 2 filas procesadas, 2 rechazadas, 1 duplicado y 1 valor faltante.
 - CA-03 (RF-03): Para `data/ventas_prueba.csv`, la consulta de noviembre de 2026 devuelve ventas totales 300 y 2 pedidos.
 - CA-04 (RF-04): Ante "¿Qué problemas de calidad tiene el archivo?", el campo `tipo_reporte` de `respuesta` es `calidad`; ante "¿Cuánto se vendió en noviembre de 2026?", `tipo_reporte` es `ventas`.

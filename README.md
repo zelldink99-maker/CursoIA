@@ -716,10 +716,24 @@ python -m scripts.cliente_externo
 ```
 
 El cliente comprueba 14 casos por HTTP real. La misma tabla se ejecuta dentro
-de FastAPI con `python -m pytest tests/test_servicio.py -q`.
+de FastAPI con `python -m pytest tests/test_api.py -q`.
 Consulta la [guía del Bloque 36](docs/bloque-36-cliente-http-externo.md) para
 los ejemplos de curl por terminal, el cliente gráfico opcional y la
 comprobación de fallos.
+
+### Actividad core y registro de pruebas
+
+Con Uvicorn en ejecuci?n, corre desde la ra?z del repositorio:
+
+```console
+python -m pytest tests/test_api.py -q
+python -m scripts.cliente_externo
+python -m scripts.registrar_pruebas
+```
+
+El registrador comprueba la cobertura de la tabla y guarda la fecha, el
+servicio, el resultado y una fila por caso en
+[docs/registro_pruebas.md](docs/registro_pruebas.md).
 
 ## Gate 2: autochequeo integrado y rúbrica
 
