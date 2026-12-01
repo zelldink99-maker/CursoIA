@@ -55,16 +55,20 @@ Si Docker no encuentra el motor, inicia Docker Desktop y vuelve a ejecutar
 
 ## Errores frecuentes a evitar
 
-- **Escuchar en `127.0.0.1`:** Dentro del contenedor bloquea el trafico externo.
-  Uvicorn debe escuchar siempre en `0.0.0.0`.
-- **Copiar todo antes de instalar:** Invalida la caché de librerías en cada cambio
-  de código. Copia primero el archivo de dependencias, instala y después copia
-  las carpetas que cambian con frecuencia.
-- **Olvidar `.dockerignore`:** Expone claves (`.env`), `.git` y entornos virtuales
-  dentro de la imagen.
-- **Ejecutar como `root`:** Crea y asigna siempre un usuario sin privilegios
-  con `RUN useradd ...` y `USER app`.
-- **Confundir `EXPOSE` con `-p`:** `EXPOSE` solo documenta el puerto; `-p`
-  publica el puerto del contenedor al equipo host.
-- **Usar la etiqueta `latest`:** Fija siempre una versión exacta en `FROM`.
-  No uses una etiqueta mutable que pueda cambiar con el tiempo.
+- **Escuchar en `127.0.0.1` dentro del contenedor:** El servicio arranca, pero
+  nadie desde fuera puede llegar a él. Configura Uvicorn para escuchar en
+  `0.0.0.0`, como en el `CMD` del [Dockerfile](../Dockerfile).
+- **Copiar todo el proyecto antes de instalar las librerías:** Cada cambio de
+  código invalida la caché y reinstala las dependencias. Copia primero
+  `requirements-runtime.txt`, instala las librerías y copia el código después.
+- **Olvidar `.dockerignore`:** El entorno virtual, el historial de Git y las
+  claves pueden terminar dentro del contexto de construcción y de la imagen.
+  Exclúyelos en `.dockerignore`.
+- **Ejecutar como administrador:** Si no declaras otro usuario, el proceso
+  puede ejecutarse como `root`. Crea y selecciona un usuario sin privilegios
+  con `USER app`.
+- **Confundir `EXPOSE` con publicar el puerto:** `EXPOSE` documenta el puerto
+  que usa la imagen, pero no lo abre en el equipo. Publica el puerto al ejecutar
+  el contenedor con `-p`, por ejemplo `-p 8000:8000`.
+- **Usar la etiqueta `latest` en la imagen base:** La imagen puede cambiar con
+  el tiempo. Fija una versión concreta en `FROM`, como `python:3.11-slim`.

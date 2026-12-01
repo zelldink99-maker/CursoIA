@@ -753,6 +753,11 @@ Consulta la [guía del Bloque 37](docs/bloque-37-contenerizacion.md) para las
 comprobaciones de Docker, conceptos de imagen, contenedor y registro, y
 solución de errores comunes.
 
+Para la actividad práctica, ejecuta `python -m scripts.verificar_dockerfile`
+antes de construir y `python -m scripts.verificar_imagen asistente-post-etl:1.0`
+después. La [guía de la actividad](docs/bloque-37-actividad-docker.md) detalla
+los criterios, el flujo de trabajo y la solución de problemas.
+
 ## Gate 2: autochequeo integrado y rúbrica
 
 El autochequeo de Gate 2 conecta el indexador Chroma, el servicio de
