@@ -23,6 +23,9 @@ Responsable: Igor Inostroza
 - Bloque 37: se documentaron los errores frecuentes de Docker, incluidas la
   dirección de escucha, el uso de caché, `.dockerignore`, el usuario sin
   privilegios, la publicación de puertos y las etiquetas base fijas.
+- Bloque 37: se añadieron los verificadores `scripts/verificar_dockerfile.py`
+  y `scripts/verificar_imagen.py` y la guía de actividad práctica para validar
+  siete reglas del Dockerfile y seis comprobaciones del contenedor.
 - Actividad core del Bloque 36: suite parametrizada en `tests/test_api.py`,
   control de cobertura y generaci?n del registro Markdown por HTTP real,
   con encabezado compacto y una tabla de seis columnas.
