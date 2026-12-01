@@ -735,6 +735,24 @@ El registrador comprueba la cobertura de la tabla y guarda la fecha, el
 servicio, el resultado y una fila por caso en
 [docs/registro_pruebas.md](docs/registro_pruebas.md).
 
+## Bloque 37 — Contenedores Docker
+
+El servicio puede empaquetarse como una imagen reproducible con
+`python:3.11-slim`. Desde la raíz del repositorio:
+
+```console
+docker build -t asistente-post-etl:1.0 .
+docker run --rm --name asistente-post-etl -p 8000:8000 asistente-post-etl:1.0
+```
+
+En otra terminal, `python -m scripts.cliente_externo` debe comprobar los 14
+casos contra `http://127.0.0.1:8000`. El archivo `Dockerfile` fija la ejecución
+como usuario no privilegiado y excluye los secretos mediante `.dockerignore`.
+
+Consulta la [guía del Bloque 37](docs/bloque-37-contenerizacion.md) para las
+comprobaciones de Docker, conceptos de imagen, contenedor y registro, y
+solución de errores comunes.
+
 ## Gate 2: autochequeo integrado y rúbrica
 
 El autochequeo de Gate 2 conecta el indexador Chroma, el servicio de

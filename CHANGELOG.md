@@ -17,6 +17,12 @@ Responsable: Igor Inostroza
 
 ### Añadido
 
+- Bloque 37: `Dockerfile`, `.dockerignore`,
+  `requirements-runtime.txt` y guía reproducible para construir y ejecutar
+  la API de reportes como contenedor Docker.
+- Bloque 37: se documentaron los errores frecuentes de Docker, incluidas la
+  dirección de escucha, el uso de caché, `.dockerignore`, el usuario sin
+  privilegios, la publicación de puertos y las etiquetas base fijas.
 - Actividad core del Bloque 36: suite parametrizada en `tests/test_api.py`,
   control de cobertura y generaci?n del registro Markdown por HTTP real,
   con encabezado compacto y una tabla de seis columnas.
