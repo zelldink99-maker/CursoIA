@@ -925,54 +925,105 @@ usa `scripts/verificar_imagen.py` del Bloque 37.
 
 ### Composición de servicios y revisión entre pares
 
-Desde un clon limpio, comprueba que Docker esté en ejecución, que
-`docker compose version` funcione y que los puertos 8000 y 8080 estén libres.
+## Requisitos
+
+- Docker en ejecución con Compose. Comprueba con `docker compose version`.
+- Puertos locales 8000 y 8080 libres. En PowerShell, comprueba si hay procesos
+  escuchando con `Get-NetTCPConnection -State Listen -LocalPort 8000,8080 -ErrorAction SilentlyContinue`.
+- Python 3.11 o superior para los verificadores. Ejecuta los comandos desde
+  la raíz del clon.
+
+## Configuración
+
 Para esta práctica usa `.env.example`, que deja `GEMINI_API_KEY` vacía y
-define `ENTORNO=desarrollo`. Abre una terminal de PowerShell para la práctica
-y ejecuta desde la raíz del repositorio:
+define `ENTORNO=desarrollo`.
+
+- `GEMINI_API_KEY` es una clave opcional que se obtiene en Google AI Studio.
+  Déjala vacía para la práctica. La API arranca y `/salud` indica `sin clave`.
+- `ENTORNO` identifica el entorno. Usa `desarrollo` (el valor por defecto) o `produccion`.
+- `API_URL` se define en `compose.yaml`. Dentro de la red de Compose la interfaz
+  llega a la API con `http://api:8000`.
+- `modeloIA` selecciona el modelo en los ejercicios de Gemini de Gate 2.
+  Conserva el valor de la plantilla para esos ejercicios.
+
+Para usar configuración local, ejecuta `Copy-Item .env.example .env` si aún
+no tienes ese archivo. Completa los valores en `.env` y omite la opción
+`--env-file .env.example`. Git excluye `.env` y las variables de la terminal
+tienen prioridad sobre el archivo. Usa `config --quiet` para validar y
+`config --services` para listar servicios. La salida de `config` por sí sola
+incluye los valores resueltos.
+
+## Cómo arrancar
+
+Abre una terminal de PowerShell dedicada a la práctica:
 
 ```powershell
 $env:GEMINI_API_KEY = ''
 $env:ENTORNO = 'desarrollo'
 docker compose --env-file .env.example config --quiet
 docker compose --env-file .env.example up -d --build --wait
-docker compose --env-file .env.example ps
 ```
 
 - **API** en http://127.0.0.1:8000/docs y salud en http://127.0.0.1:8000/salud.
-- **Interfaz** en http://127.0.0.1:8080. Prueba «¿Cuánto se vendió en noviembre de 2026?» y luego «a». La primera consulta devuelve el reporte y sus fuentes. La segunda conserva el HTTP 422 de la API.
+- **Interfaz** en http://127.0.0.1:8080.
 
-Compose espera a que la API esté sana antes de iniciar la interfaz. Dentro de
-la red, la interfaz usa la dirección `http://api:8000` definida en `API_URL`.
-Desde el contenedor de la interfaz, `localhost` apunta a la propia interfaz.
-Puedes detener temporalmente la API con `docker compose stop api` y confirmar
-que una consulta devuelve HTTP 502. Restáurala con `docker compose start api`.
+## Cómo comprobar que funciona
 
-Para usar configuración local, copia `.env.example` a `.env` si aún no
-tienes uno, completa `ENTORNO` o `GEMINI_API_KEY` según necesites y omite
-`--env-file .env.example`. Las variables de la terminal tienen prioridad
-sobre el archivo, así que usa otra terminal para trabajar con tu configuración
-local. Usa `config --quiet` para validar y `config --services`
-para listar servicios. La salida de `config` por sí sola incluye los valores
-resueltos.
+1. Ejecuta `docker compose --env-file .env.example ps`. Los dos servicios
+   deben aparecer como `healthy`.
+2. Abre la interfaz y pregunta «¿Cuánto se vendió en noviembre de 2026?».
+   Debe devolver un reporte con un total de 300 y la fuente
+   `data/ventas_prueba.csv`. Al consultar «a», debe aparecer
+   `entrada_invalida` con HTTP 422.
+3. Apaga la composición manual antes de ejecutar los verificadores, para
+   liberar los puertos. Las imágenes construidas siguen disponibles.
+
+```powershell
+python -m pip install httpx2==2.13.0
+python scripts/verificar_dockerfile.py
+python scripts/verificar_dockerfile.py interfaz/Dockerfile
+python scripts/buscar_secretos.py asistente-soporte/api:0.3
+python scripts/buscar_secretos.py asistente-soporte/interfaz:0.1
+python scripts/verificar_stack.py
+python scripts/verificar_entrega.py
+```
+
+Espera 7 de 7 reglas por Dockerfile, 5 de 5 comprobaciones de secretos por
+imagen y 7 de 7 en el stack. El verificador de entrega llega a 7 de 7
+cuando también está completo el registro de revisión.
+
+## Cómo detener
 
 ```powershell
 docker compose --env-file .env.example down
-python -m pip install httpx2==2.13.0
-python scripts/verificar_stack.py
-python scripts/buscar_secretos.py asistente-soporte/api:0.3
-python scripts/buscar_secretos.py asistente-soporte/interfaz:0.1
 ```
 
-El verificador requiere los puertos libres, crea un proyecto temporal con la
-clave vacía, ejecuta las siete comprobaciones y apaga ese proyecto incluso
-si falla el arranque. Si aparece un error de puerto ocupado, libera el
-8000 o el 8080 antes de repetir. Si falla la construcción, repite el comando
-de arranque para ver el diagnóstico de Docker.
+Si usaste la configuración local, omite `--env-file .env.example` también
+al detener. Después de `down`, la lista de contenedores del proyecto queda vacía.
+
+## Problemas frecuentes
+
+- **Puerto ocupado**. Libera el 8000 o el 8080. Si cambias el puerto publicado,
+  actualiza `compose.yaml`, las direcciones del README y `scripts/verificar_stack.py`.
+- **HTTP 502 en la interfaz**. Comprueba que la API esté sana con
+  `docker compose --env-file .env.example ps` y revisa
+  `docker compose --env-file .env.example logs api`. La interfaz debe usar
+  `http://api:8000` dentro de Compose.
+- **La red del proyecto no está disponible**. Apaga con `down` y vuelve
+  a ejecutar el comando de arranque.
+- **`/salud` dice `sin clave`**. Es lo esperado con la plantilla. Si
+  configuraste una clave local, revisa la precedencia de las variables y
+  recrea los contenedores con el comando de arranque.
+
+## Verificación cruzada
 
 Para la revisión entre pares, cada revisor parte de un clon nuevo y sigue
 solo estas instrucciones. Registra los comandos, sus resultados y cualquier
 atasco en la [pauta de verificación cruzada](docs/verificacion_cruzada.md).
+Si coordinan de forma asincrónica, acuerden una fecha de devolución del
+registro. Si nadie puede revisar el despliegue, espera al menos un día y
+repite el procedimiento desde un clon limpio y una terminal nueva. Declara
+la autorrevisión en el registro y comunícaselo a quien evalúe la actividad.
 
 ## Documentación adicional
 
