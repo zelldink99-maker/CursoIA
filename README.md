@@ -914,6 +914,66 @@ la plantilla. Con una etiqueta también revisa las variables y el historial de
 la imagen. Para comprobar si hay archivos sensibles dentro del contenedor,
 usa `scripts/verificar_imagen.py` del Bloque 37.
 
+### ⚠️ Errores frecuentes
+
+- 🚫 **Pasar la clave con `ENV` o `ARG` durante la construcción.** El valor puede quedar expuesto en la configuración o el historial de la imagen. Entrégalo al crear el contenedor.
+- 📦 **Copiar un `.env` vacío a la imagen.** Si alguien lo completa y vuelve a construir la imagen, puede incluir la clave. Excluye el archivo desde el principio.
+- ⚠️ **Confiar solo en `.gitignore`.** Usa `.gitignore` para excluir `.env` de Git y `.dockerignore` para excluirlo del contexto de construcción.
+- ⌨️ **Escribir la clave en el comando.** Un valor escrito después de `-e` puede quedar en el historial de la terminal. Usa `--env-file .env` para cargarlo desde tu archivo local.
+- 🖨️ **Imprimir la clave al depurar.** Los registros se guardan y pueden compartirse. Registra únicamente si el servicio recibió la clave.
+- 📩 **Compartir `.env` por correo o mensajería.** Comparte `.env.example` para indicar qué variables hacen falta. Cada persona debe generar y usar su propia clave.
+
+### Composición de servicios y revisión entre pares
+
+Desde un clon limpio, comprueba que Docker esté en ejecución, que
+`docker compose version` funcione y que los puertos 8000 y 8080 estén libres.
+Para esta práctica usa `.env.example`, que deja `GEMINI_API_KEY` vacía y
+define `ENTORNO=desarrollo`. Abre una terminal de PowerShell para la práctica
+y ejecuta desde la raíz del repositorio:
+
+```powershell
+$env:GEMINI_API_KEY = ''
+$env:ENTORNO = 'desarrollo'
+docker compose --env-file .env.example config --quiet
+docker compose --env-file .env.example up -d --build --wait
+docker compose --env-file .env.example ps
+```
+
+- **API** en http://127.0.0.1:8000/docs y salud en http://127.0.0.1:8000/salud.
+- **Interfaz** en http://127.0.0.1:8080. Prueba «¿Cuánto se vendió en noviembre de 2026?» y luego «a». La primera consulta devuelve el reporte y sus fuentes. La segunda conserva el HTTP 422 de la API.
+
+Compose espera a que la API esté sana antes de iniciar la interfaz. Dentro de
+la red, la interfaz usa la dirección `http://api:8000` definida en `API_URL`.
+Desde el contenedor de la interfaz, `localhost` apunta a la propia interfaz.
+Puedes detener temporalmente la API con `docker compose stop api` y confirmar
+que una consulta devuelve HTTP 502. Restáurala con `docker compose start api`.
+
+Para usar configuración local, copia `.env.example` a `.env` si aún no
+tienes uno, completa `ENTORNO` o `GEMINI_API_KEY` según necesites y omite
+`--env-file .env.example`. Las variables de la terminal tienen prioridad
+sobre el archivo, así que usa otra terminal para trabajar con tu configuración
+local. Usa `config --quiet` para validar y `config --services`
+para listar servicios. La salida de `config` por sí sola incluye los valores
+resueltos.
+
+```powershell
+docker compose --env-file .env.example down
+python -m pip install httpx2==2.13.0
+python scripts/verificar_stack.py
+python scripts/buscar_secretos.py asistente-soporte/api:0.3
+python scripts/buscar_secretos.py asistente-soporte/interfaz:0.1
+```
+
+El verificador requiere los puertos libres, crea un proyecto temporal con la
+clave vacía, ejecuta las siete comprobaciones y apaga ese proyecto incluso
+si falla el arranque. Si aparece un error de puerto ocupado, libera el
+8000 o el 8080 antes de repetir. Si falla la construcción, repite el comando
+de arranque para ver el diagnóstico de Docker.
+
+Para la revisión entre pares, cada revisor parte de un clon nuevo y sigue
+solo estas instrucciones. Registra los comandos, sus resultados y cualquier
+atasco en la [pauta de verificación cruzada](docs/verificacion_cruzada.md).
+
 ## Documentación adicional
 
 - [docs/decision-arquitectura.md](docs/decision-arquitectura.md): decisiones de modelo, arquitectura y cálculo de costos.
