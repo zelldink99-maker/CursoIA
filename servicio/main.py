@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 if __package__:
-    from . import logica
+    from . import config, logica
     from .errores import registrar
     from .esquemas import (
         Consulta,
@@ -18,7 +18,7 @@ else:
     project_root = Path(__file__).resolve().parents[1]
     if str(project_root) not in sys.path:
         sys.path.insert(0, str(project_root))
-    from servicio import logica
+    from servicio import config, logica
     from servicio.errores import registrar
     from servicio.esquemas import (
         Consulta,
@@ -67,7 +67,11 @@ registrar(app)
 )
 def salud() -> dict[str, str]:
     """Indica si la API esta disponible."""
-    return {"estado": "ok"}
+    return {
+        "estado": "ok",
+        "entorno": config.entorno(),
+        "modelo": "configurado" if config.modelo_configurado() else "sin clave",
+    }
 
 
 @app.post(
