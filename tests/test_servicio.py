@@ -17,8 +17,17 @@ cliente = TestClient(app)
 cliente_sin_excepciones = TestClient(app, raise_server_exceptions=False)
 
 
-def test_salud_y_documentacion_openapi() -> None:
-    assert cliente.get("/salud").json() == {"estado": "ok"}
+def test_salud_y_documentacion_openapi(monkeypatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("ENTORNO", raising=False)
+    assert cliente.get("/salud").json() == {
+        "estado": "ok", "entorno": "desarrollo", "modelo": "sin clave",
+    }
+    monkeypatch.setenv("GEMINI_API_KEY", "clave-falsa-123")
+    monkeypatch.setenv("ENTORNO", "produccion")
+    assert cliente.get("/salud").json() == {
+        "estado": "ok", "entorno": "produccion", "modelo": "configurado",
+    }
     assert cliente.get("/docs").status_code == 200
     assert cliente.get("/redoc").status_code == 200
 

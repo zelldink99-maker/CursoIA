@@ -870,6 +870,50 @@ y guarda un resumen de resultados en `prompts/registro_resultados.json`.
 Esto permite evaluar si el modelo devuelve exactamente los campos esperados y si
 la respuesta es consistente entre varios intentos.
 
+## Bloque 38 — Configuración y secretos en Docker
+
+El servicio arranca sin clave. `GET /salud` devuelve `estado: ok`, el
+`entorno` activo (por defecto, `desarrollo`) y el estado del modelo
+(`sin clave` o `configurado`). El estado `configurado` indica que recibió una
+clave, sin comprobarla contra Gemini.
+
+Construye la imagen sin secretos y comprueba la respuesta sin variables:
+
+```powershell
+docker build -t asistente-soporte:0.3 .
+docker run -d --name soporte-b38 -p 127.0.0.1:8000:8000 asistente-soporte:0.3
+Invoke-RestMethod http://127.0.0.1:8000/salud
+docker rm -f soporte-b38
+```
+
+Para practicar la inyección al arranque, copia la plantilla a un archivo nuevo
+llamado `.env.prueba` y asigna el valor ficticio `clave-falsa-123` a
+`GEMINI_API_KEY`. Git y Docker excluyen `.env.prueba`.
+
+```powershell
+docker run -d --name soporte-b38 -p 127.0.0.1:8000:8000 --env-file .env.prueba asistente-soporte:0.3
+Invoke-RestMethod http://127.0.0.1:8000/salud
+(docker logs soporte-b38 2>&1 | Select-String -SimpleMatch 'clave-falsa-123' | Measure-Object).Count
+docker rm -f soporte-b38
+```
+
+El conteo de registros que contienen la clave ficticia debe dar cero.
+Para configurar el servicio normalmente, copia `.env.example` como `.env`
+si aún no tienes uno y usa `--env-file .env`. También puedes pasar configuración
+con `-e ENTORNO=produccion` o propagar una variable de la terminal con
+`-e GEMINI_API_KEY`. Si cambias el archivo de entorno, vuelve a crear el
+contenedor para aplicar los cambios.
+
+```powershell
+python scripts/buscar_secretos.py
+python scripts/buscar_secretos.py asistente-soporte:0.3
+```
+
+El verificador revisa archivos del proyecto, la exclusión de `.env` en Git y
+la plantilla. Con una etiqueta también revisa las variables y el historial de
+la imagen. Para comprobar si hay archivos sensibles dentro del contenedor,
+usa `scripts/verificar_imagen.py` del Bloque 37.
+
 ## Documentación adicional
 
 - [docs/decision-arquitectura.md](docs/decision-arquitectura.md): decisiones de modelo, arquitectura y cálculo de costos.
@@ -881,7 +925,7 @@ la respuesta es consistente entre varios intentos.
 ## Notas importantes
 
 - Los módulos de `src/GATE_2` están pensados para ejecutarse como scripts desde la raíz del proyecto.
-- Si la variable `GEMINI_API_KEY` no existe o conserva el valor de ejemplo, la aplicación falla con un error explícito para evitar llamadas no autenticadas.
+- Los clientes de Gemini requieren `GEMINI_API_KEY` para hacer llamadas a la API.
 - En caso de 429, 5xx, timeout o problemas de conexión, el cliente modular reintenta automáticamente hasta un máximo configurado.
 - Los errores de autenticación (401/403) se consideran permanentes y no se reintentan.
 - El cálculo de costo es local y estimado; no representa una factura real.
