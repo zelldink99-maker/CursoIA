@@ -3,13 +3,11 @@
 import re
 import sys
 from pathlib import Path
-from typing import Callable
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 SECRETOS = re.compile(r"KEY|TOKEN|SECRET|PASSWORD", re.IGNORECASE)
 
 Instruccion = tuple[str, str]
-Comprobacion = Callable[[list[Instruccion]], tuple[bool, str]]
 
 
 def _leer(ruta: Path) -> str | None:
@@ -107,8 +105,9 @@ def _sin_secretos(instrucciones: list[Instruccion]) -> tuple[bool, str]:
     return True, "sin ENV ni ARG con nombres de secretos"
 
 
-def _ignora_sensible(_instrucciones: list[Instruccion]) -> tuple[bool, str]:
-    texto = _leer(ROOT_DIR / ".dockerignore")
+def _ignora_sensible(ruta: Path) -> tuple[bool, str]:
+    especifico = ruta.with_name(ruta.name + ".dockerignore")
+    texto = _leer(especifico if especifico.is_file() else ruta.parent / ".dockerignore")
     if texto is None:
         return False, "no existe .dockerignore"
     lineas = {linea.strip() for linea in texto.splitlines()}
@@ -123,17 +122,6 @@ def _con_salud(instrucciones: list[Instruccion]) -> tuple[bool, str]:
     return existe, "HEALTHCHECK declarado" if existe else "falta HEALTHCHECK"
 
 
-COMPROBACIONES: list[tuple[str, str, Comprobacion]] = [
-    ("DF-1", "imagen base con version fija", _base_fija),
-    ("DF-2", "dependencias antes del codigo", _dependencias_antes),
-    ("DF-3", "el servicio escucha hacia afuera", _escucha_afuera),
-    ("DF-4", "usuario sin privilegios", _usuario_comun),
-    ("DF-5", "sin secretos en la imagen", _sin_secretos),
-    ("DF-6", ".dockerignore con lo sensible", _ignora_sensible),
-    ("DF-7", "comprobacion de salud", _con_salud),
-]
-
-
 def ejecutar(ruta: Path) -> bool:
     texto = _leer(ruta)
     if texto is None:
@@ -142,13 +130,22 @@ def ejecutar(ruta: Path) -> bool:
 
     instrucciones = _instrucciones(texto)
     cumplidas = 0
-    for identificador, descripcion, comprobacion in COMPROBACIONES:
+    comprobaciones = [
+        ("DF-1", "imagen base con version fija", _base_fija),
+        ("DF-2", "dependencias antes del codigo", _dependencias_antes),
+        ("DF-3", "el servicio escucha hacia afuera", _escucha_afuera),
+        ("DF-4", "usuario sin privilegios", _usuario_comun),
+        ("DF-5", "sin secretos en la imagen", _sin_secretos),
+        ("DF-6", ".dockerignore con lo sensible", lambda _: _ignora_sensible(ruta)),
+        ("DF-7", "comprobacion de salud", _con_salud),
+    ]
+    for identificador, descripcion, comprobacion in comprobaciones:
         ok, evidencia = comprobacion(instrucciones)
         print(f"{'PASA' if ok else 'FALLA'} {identificador} {descripcion} -> {evidencia}")
         cumplidas += int(ok)
 
-    print(f"\n{cumplidas} de {len(COMPROBACIONES)} reglas cumplidas")
-    return cumplidas == len(COMPROBACIONES)
+    print(f"\n{cumplidas} de {len(comprobaciones)} reglas cumplidas")
+    return cumplidas == len(comprobaciones)
 
 
 def main() -> int:
