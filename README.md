@@ -1041,6 +1041,39 @@ la autorrevisión en el registro y comunícaselo a quien evalúe la actividad.
 - Los errores de autenticación (401/403) se consideran permanentes y no se reintentan.
 - El cálculo de costo es local y estimado; no representa una factura real.
 
+## Bloque 39 — Pruebas parciales antes de la integración completa
+
+La cadena de soporte en [servicio/cadena.py](servicio/cadena.py) usa un manual
+simulado. Se ejecuta de forma independiente de la API de reportes post-ETL.
+Las pruebas usan datos locales y se ejecutan sin red, claves ni Docker.
+
+| Componente | Entrada | Salida | Datos o doble de prueba |
+| --- | --- | --- | --- |
+| `recuperar` | Pregunta | Lista de fragmentos con `fuente` y `texto` | Manual en memoria |
+| `construir_prompt` | Pregunta y fragmentos | Prompt como texto | Fragmentos escritos en la prueba |
+| `generar` | Prompt | Respuesta como texto | Modelo simulado con prompts escritos en la prueba |
+| `empaquetar` | Respuesta y fragmentos | Pareja de texto y lista de fuentes únicas | Fragmentos escritos en la prueba |
+
+Ejecuta primero las pruebas por componente y luego las de par y cadena
+completa. La prueba con el modelo espía comprueba el contexto que recibe
+el modelo y la respuesta que devuelve la cadena.
+
+```powershell
+python -m pytest tests/parciales --ignore=tests/parciales/test_cadena.py -q
+python -m pytest tests/parciales/test_cadena.py -q
+python -m pytest tests/parciales tests/test_api.py -q
+```
+
+Los cinco defectos se probaron de uno en uno en copias temporales de la cadena.
+
+| Defecto introducido | Fallos en el componente | Fallos de par y cadena |
+| --- | ---: | ---: |
+| D1 · El recuperador devuelve una lista vacía | 2 | 3 |
+| D2 · El prompt pierde el contexto | 2 | 3 |
+| D3 · El modelo devuelve un objeto | 2 | 1 |
+| D4 · El empaquetador repite fuentes | 1 | 0 |
+| D5 · El recuperador renombra el campo `texto` | 3 | 3 |
+
 ## Siguientes pasos
 
 - ampliar el repositorio con más casos de uso y módulos funcionales;
