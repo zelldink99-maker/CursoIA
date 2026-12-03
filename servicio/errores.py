@@ -8,6 +8,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from servicio.contratos import ContratoIncumplido
+
 logger = logging.getLogger("servicio")
 
 MENSAJES_HTTP = {
@@ -69,12 +71,13 @@ async def error_http(
 
 
 async def error_interno(request: Request, exc: Exception) -> JSONResponse:
-    """Registra solo el tipo del fallo y devuelve un mensaje genérico."""
+    """Registra el detalle seguro de contratos y el tipo de otros fallos."""
+    detalle = str(exc) if isinstance(exc, ContratoIncumplido) else type(exc).__name__
     logger.error(
         "error interno en %s %s: %s",
         request.method,
         request.url.path,
-        type(exc).__name__,
+        detalle,
     )
     return crear_error(
         500,
@@ -87,4 +90,5 @@ def registrar(app: FastAPI) -> None:
     """Registra manejadores para errores de entrada, HTTP e inesperados."""
     app.add_exception_handler(RequestValidationError, entrada_invalida)
     app.add_exception_handler(StarletteHTTPException, error_http)
+    app.add_exception_handler(ContratoIncumplido, error_interno)
     app.add_exception_handler(Exception, error_interno)

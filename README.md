@@ -1074,6 +1074,13 @@ Los cinco defectos se probaron de uno en uno en copias temporales de la cadena.
 | D4 · El empaquetador repite fuentes | 1 | 0 |
 | D5 · El recuperador renombra el campo `texto` | 3 | 3 |
 
+### Diagnóstico de un contrato roto
+
+Ejecuta `python diagnostico.py` desde la raíz para revisar la salida de
+cada etapa. La [guía de diagnóstico](docs/diagnosticos.md) muestra cómo
+reproducir el renombre de un campo, localizar qué componente incumple el
+contrato y verificar el arreglo por la interfaz.
+
 ## Siguientes pasos
 
 - ampliar el repositorio con más casos de uso y módulos funcionales;

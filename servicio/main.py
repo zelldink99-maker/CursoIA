@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 if __package__:
-    from . import config, logica
+    from . import cadena, config, logica
     from .errores import registrar
     from .esquemas import (
         Consulta,
@@ -18,7 +18,7 @@ else:
     project_root = Path(__file__).resolve().parents[1]
     if str(project_root) not in sys.path:
         sys.path.insert(0, str(project_root))
-    from servicio import config, logica
+    from servicio import cadena, config, logica
     from servicio.errores import registrar
     from servicio.esquemas import (
         Consulta,
@@ -85,6 +85,16 @@ def consultar(consulta: Consulta) -> Respuesta:
     """Clasifica la pregunta y devuelve el reporte calculado con su fuente."""
     datos, fuentes = logica.generar_reporte(consulta.pregunta)
     return Respuesta(respuesta=Reporte(**datos), fuentes=fuentes)
+
+
+@app.post(
+    "/soporte/consultas",
+    include_in_schema=False,
+)
+def consultar_soporte(consulta: Consulta) -> dict[str, str | list[str]]:
+    """Ejecuta la cadena simulada del Bloque 39."""
+    texto, fuentes = cadena.ejecutar(consulta.pregunta)
+    return {"respuesta": texto, "fuentes": fuentes}
 
 
 if __name__ == "__main__":

@@ -70,8 +70,17 @@ def salud() -> dict[str, str]:
 
 @app.get("/preguntar")
 def preguntar(texto: str) -> JSONResponse:
+    return consultar_api("/consultas", texto)
+
+
+@app.get("/soporte/preguntar")
+def preguntar_soporte(texto: str) -> JSONResponse:
+    return consultar_api("/soporte/consultas", texto)
+
+
+def consultar_api(ruta: str, texto: str) -> JSONResponse:
     peticion = Request(
-        API_URL + "/consultas",
+        API_URL + ruta,
         data=json.dumps({"pregunta": texto}).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
