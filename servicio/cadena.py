@@ -1,5 +1,12 @@
 """Cadena simulada de soporte para las pruebas del Bloque 39."""
 
+from pydantic import TypeAdapter
+
+from servicio.contratos import Fragmento, exigir
+
+CONTRATO_FRAGMENTOS = TypeAdapter(list[Fragmento])
+CONTRATO_RESPUESTA = TypeAdapter(str)
+
 MANUAL = [
     {
         "fuente": "manual.pdf",
@@ -62,6 +69,8 @@ def ejecutar(pregunta, modelo=None):
     if modelo is None:
         modelo = ModeloSimulado()
     fragmentos = recuperar(pregunta)
+    exigir(CONTRATO_FRAGMENTOS, fragmentos, "recuperar")
     prompt = construir_prompt(pregunta, fragmentos)
     texto = modelo.generar(prompt)
+    exigir(CONTRATO_RESPUESTA, texto, "generar")
     return empaquetar(texto, fragmentos)
