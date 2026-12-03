@@ -11,5 +11,7 @@ def test_sin_contexto_indica_que_no_hay_informacion():
     assert ModeloSimulado().generar(prompt) == SIN_INFORMACION
 
 
-def test_la_respuesta_es_texto():
-    assert isinstance(ModeloSimulado().generar("Contexto:\n- Datos"), str)
+def test_contrato_la_respuesta_es_texto():
+    modelo = ModeloSimulado()
+    for prompt in ("Contexto:\n- Datos", "Contexto:\n\nPregunta: ¿Hay datos?"):
+        assert isinstance(modelo.generar(prompt), str)

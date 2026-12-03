@@ -1081,6 +1081,12 @@ cada etapa. La [guía de diagnóstico](docs/diagnosticos.md) muestra cómo
 reproducir el renombre de un campo, localizar qué componente incumple el
 contrato y verificar el arreglo por la interfaz.
 
+### Actividad práctica de pruebas parciales
+
+El [plan de pruebas parciales](docs/pruebas_parciales.md) cubre seis
+componentes y registra los defectos detectados. Ejecuta
+`python verificar_parciales.py` desde la raíz para verificar el plan.
+
 ## Siguientes pasos
 
 - ampliar el repositorio con más casos de uso y módulos funcionales;
