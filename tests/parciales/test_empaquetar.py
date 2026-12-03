@@ -19,7 +19,11 @@ def test_sin_fragmentos_devuelve_una_lista_vacia():
     assert empaquetar("Sin información.", []) == ("Sin información.", [])
 
 
-def test_las_fuentes_son_una_lista_de_textos():
-    _, fuentes = empaquetar("Respuesta.", [{"fuente": "manual.pdf", "texto": "Dato"}])
-    assert isinstance(fuentes, list)
-    assert all(isinstance(fuente, str) for fuente in fuentes)
+def test_contrato_devuelve_texto_y_lista_de_fuentes():
+    for fragmentos in ([], [{"fuente": "manual.pdf", "texto": "Dato"}]):
+        resultado = empaquetar("Respuesta.", fragmentos)
+        assert isinstance(resultado, tuple) and len(resultado) == 2
+        texto, fuentes = resultado
+        assert isinstance(texto, str)
+        assert isinstance(fuentes, list)
+        assert all(isinstance(fuente, str) for fuente in fuentes)

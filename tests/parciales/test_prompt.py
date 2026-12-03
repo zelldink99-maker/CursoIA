@@ -24,5 +24,6 @@ def test_contexto_vacio_conserva_la_pregunta():
     )
 
 
-def test_el_prompt_es_texto():
-    assert isinstance(construir_prompt("Pregunta", []), str)
+def test_contrato_el_prompt_es_texto():
+    for fragmentos in ([], [{"fuente": "a.pdf", "texto": "Dato"}]):
+        assert isinstance(construir_prompt("Pregunta", fragmentos), str)

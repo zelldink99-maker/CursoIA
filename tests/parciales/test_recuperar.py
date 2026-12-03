@@ -22,8 +22,9 @@ def test_no_distingue_mayusculas():
 
 
 def test_contrato_cada_fragmento_tiene_fuente_y_texto():
-    fragmentos = recuperar("devolver el envío")
-    assert isinstance(fragmentos, list)
-    for fragmento in fragmentos:
-        assert set(fragmento) == {"fuente", "texto"}
-        assert all(isinstance(valor, str) for valor in fragmento.values())
+    for pregunta in ("devolver el envío", "¿Venden gift cards?"):
+        fragmentos = recuperar(pregunta)
+        assert isinstance(fragmentos, list)
+        for fragmento in fragmentos:
+            assert set(fragmento) == {"fuente", "texto"}
+            assert all(isinstance(valor, str) for valor in fragmento.values())
