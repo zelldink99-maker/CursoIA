@@ -1150,6 +1150,10 @@ La [guía de componentes de respaldo](docs/respaldos.md) explica cómo autorizar
 el respaldo de Gemini en soporte, comprobar qué modelo atiende y documentar
 su uso en el registro.
 
+Ejecuta `python verificar_registro.py` desde la raíz para comprobar la
+estructura del documento, las notas manuales, la vigencia del commit, las
+cifras, la declaración del respaldo y la ausencia de secretos.
+
 ## Siguientes pasos
 
 - ampliar el repositorio con más casos de uso y módulos funcionales;

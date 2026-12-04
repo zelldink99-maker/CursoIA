@@ -30,3 +30,24 @@ Edita únicamente las secciones manuales bajo `AUTO:FIN`:
 Ejecuta el generador otra vez para comprobar que esas notas permanecen.
 No ejecutes el registro si la solución no responde ni si el texto generado
 parece contener una clave o una asignación secreta.
+
+## Verificación de la entrega
+
+Con el código confirmado y la composición levantada en el modo que vayas a
+registrar, ejecuta desde la raíz:
+
+```powershell
+python verificar_ejecucion.py
+python registrar_ejecucion.py
+python verificar_registro.py
+```
+
+El primer verificador debe aprobar las cinco comprobaciones de la ejecución.
+El generador actualiza la zona automática. Revisa después las tres secciones
+manuales. Si se utilizó el [respaldo](respaldos.md), nombra el componente y
+la palabra «respaldo» en «Qué no se probó».
+
+El verificador del registro funciona con los servicios apagados. Devuelve
+código de salida 0 si aprueba las seis reglas y 1 cuando alguna falla.
+REG-3 permite cambios posteriores en `docs/` y detecta cambios de código
+confirmados, preparados o pendientes.
