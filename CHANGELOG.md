@@ -15,6 +15,9 @@ Los cambios importantes del proyecto se documentan en este archivo.
   `docs/bitacora_ajustes.md`.
 - Bloque 40: `verificar_ejecucion.py` con cinco comprobaciones EJE-1 a EJE-5
   y guía final de ejecución documentada y repetible.
+- Bloque 41: `registrar_ejecucion.py` genera el registro reproducible,
+  conserva las notas manuales y bloquea ejecuciones sin servicio o con forma
+  de secreto.
 
 ## Igor Inostroza - 2026-11-30
 

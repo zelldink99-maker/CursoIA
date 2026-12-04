@@ -1130,6 +1130,20 @@ de los escenarios y su repetibilidad. La
 [guía de ejecución completada](docs/bloque-40-ejecucion-completada.md)
 describe las cinco comprobaciones EJE-1 a EJE-5.
 
+## Bloque 41 — Registro de ejecución completa
+
+El generador [registrar_ejecucion.py](registrar_ejecucion.py) crea
+[registro_ejecucion.md](docs/registro_ejecucion.md) con el commit, el entorno,
+las imágenes, las pruebas, los ajustes y los resultados de los escenarios.
+
+Solo reescribe la zona automática entre `<!-- AUTO:INICIO -->` y
+`<!-- AUTO:FIN -->`. Las secciones manuales deben completarse debajo del final
+automático y se conservan en ejecuciones posteriores.
+
+La [guía del registro](docs/bloque-41-registro-ejecucion.md) explica su uso,
+la clasificación real/simulado y las protecciones ante secretos o servicios
+detenidos.
+
 ## Siguientes pasos
 
 - ampliar el repositorio con más casos de uso y módulos funcionales;
