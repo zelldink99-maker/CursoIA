@@ -1122,6 +1122,14 @@ Los resultados finales incluyen dos escenarios de control E-13 y E-14 y
 la [bitácora de ajustes](docs/bitacora_ajustes.md), que registra cambios
 conservados y descartados.
 
+### Verificación final de la ejecución
+
+Ejecuta `python verificar_ejecucion.py` para comprobar la forma del conjunto
+de escenarios, la bitácora, la disponibilidad de los servicios, el resultado
+de los escenarios y su repetibilidad. La
+[guía de ejecución completada](docs/bloque-40-ejecucion-completada.md)
+describe las cinco comprobaciones EJE-1 a EJE-5.
+
 ## Siguientes pasos
 
 - ampliar el repositorio con más casos de uso y módulos funcionales;
