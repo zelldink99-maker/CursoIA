@@ -1027,6 +1027,7 @@ la autorrevisión en el registro y comunícaselo a quien evalúe la actividad.
 
 ## Documentación adicional
 
+- [docs/bloque-40-ejecucion-end-to-end.md](docs/bloque-40-ejecucion-end-to-end.md): ejecución end-to-end, escenarios y diagnóstico reproducible.
 - [docs/decision-arquitectura.md](docs/decision-arquitectura.md): decisiones de modelo, arquitectura y cálculo de costos.
 - [docs/limites_metrica.md](docs/limites_metrica.md): límites conocidos de precisión, cobertura y F1, rúbrica y recomendación de revisión manual.
 - [docs/decision_personalizacion.md](docs/decision_personalizacion.md): decisión de personalización aplicada al servicio RAG del proyecto.
@@ -1086,6 +1087,29 @@ contrato y verificar el arreglo por la interfaz.
 El [plan de pruebas parciales](docs/pruebas_parciales.md) cubre seis
 componentes y registra los defectos detectados. Ejecuta
 `python verificar_parciales.py` desde la raíz para verificar el plan.
+
+## Bloque 40 — Ejecución end-to-end con datos simulados
+
+La suite completa recorre la interfaz, la red HTTP y la cadena simulada
+mediante doce escenarios reproducibles. Los escenarios viven en
+[escenarios.py](escenarios.py) y el ejecutor está en
+[ejecutar_escenarios.py](ejecutar_escenarios.py).
+
+Con los dos servicios levantados, ejecuta:
+
+```powershell
+python ejecutar_escenarios.py
+python ejecutar_escenarios.py --destino api
+python ejecutar_escenarios.py --dos-veces
+```
+
+El ejecutor no se detiene ante el primer fallo y compara estado, texto y
+fuentes. Los milisegundos son informativos y no forman parte de la firma
+de repetibilidad.
+
+La [guía completa del Bloque 40](docs/bloque-40-ejecucion-end-to-end.md)
+explica cada escenario, cómo interpretar los fallos y cómo diagnosticar
+configuración, código y errores del escenario.
 
 ## Siguientes pasos
 
