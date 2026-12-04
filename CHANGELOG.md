@@ -10,6 +10,9 @@ Los cambios importantes del proyecto se documentan en este archivo.
   `escenarios.py`, ejecutor por interfaz o API en
   `ejecutar_escenarios.py` y guía completa en
   `docs/bloque-40-ejecucion-end-to-end.md`.
+- Bloque 40: ajuste iterativo de configuración y prompt, dos escenarios
+  de control, pruebas parciales adicionales y bitácora de decisiones en
+  `docs/bitacora_ajustes.md`.
 
 ## Igor Inostroza - 2026-11-30
 

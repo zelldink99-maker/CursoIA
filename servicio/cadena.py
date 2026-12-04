@@ -1,8 +1,17 @@
 """Cadena simulada de soporte para las pruebas del Bloque 39."""
 
+import sys
+from pathlib import Path
+
 from pydantic import TypeAdapter
 
-from servicio.contratos import Fragmento, exigir
+if __package__:
+    from .contratos import Fragmento, exigir
+else:
+    project_root = Path(__file__).resolve().parents[1]
+    if str(project_root) not in sys.path:
+        sys.path.insert(0, str(project_root))
+    from servicio.contratos import Fragmento, exigir
 
 CONTRATO_FRAGMENTOS = TypeAdapter(list[Fragmento])
 CONTRATO_RESPUESTA = TypeAdapter(str)
@@ -15,12 +24,13 @@ MANUAL = [
     },
     {
         "fuente": "manual.pdf",
-        "palabras": ("envio", "envío", "entrega"),
+        "palabras": ("envio", "envío", "entrega", "despach"),
         "texto": "Los envios tardan 5 dias habiles.",
     },
 ]
 
 SIN_INFORMACION = "No encuentro esa informacion en el manual."
+INSTRUCCION = "Responde usando todo el contexto. Si no alcanza, dilo."
 
 
 def recuperar(pregunta):
@@ -37,22 +47,26 @@ def construir_prompt(pregunta, fragmentos):
     """Incluye cada fragmento en una línea del contexto."""
     contexto = "\n".join(f"- {fragmento['texto']}" for fragmento in fragmentos)
     return (
-        "Responde solo con el contexto. Si no alcanza, dilo.\n"
+        f"{INSTRUCCION}\n"
         f"Contexto:\n{contexto}\n"
         f"Pregunta: {pregunta}"
     )
 
 
 class ModeloSimulado:
-    """Responde con la primera línea del contexto."""
+    """Usa la primera línea, o todas si la instrucción lo pide."""
 
     def generar(self, prompt):
-        _, _, resto = prompt.partition("Contexto:\n")
+        instruccion, _, resto = prompt.partition("Contexto:\n")
         contexto, _, _ = resto.partition("\nPregunta:")
         lineas = [
             linea[2:] for linea in contexto.splitlines() if linea.startswith("- ")
         ]
-        return lineas[0] if lineas else SIN_INFORMACION
+        if not lineas:
+            return SIN_INFORMACION
+        if "todo el contexto" in instruccion:
+            return " ".join(lineas)
+        return lineas[0]
 
 
 def empaquetar(texto, fragmentos):

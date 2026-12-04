@@ -1111,6 +1111,17 @@ La [guía completa del Bloque 40](docs/bloque-40-ejecucion-end-to-end.md)
 explica cada escenario, cómo interpretar los fallos y cómo diagnosticar
 configuración, código y errores del escenario.
 
+### Ajuste iterativo de prompts y configuración
+
+Sobre la línea de base se aplicaron ajustes medidos sobre el prompt y la
+recuperación. La [guía de ajuste iterativo](docs/bloque-40-ajuste-iterativo.md)
+describe las cuatro iteraciones y el método para conservar solo los cambios
+que mejoran el sistema completo.
+
+Los resultados finales incluyen dos escenarios de control E-13 y E-14 y
+la [bitácora de ajustes](docs/bitacora_ajustes.md), que registra cambios
+conservados y descartados.
+
 ## Siguientes pasos
 
 - ampliar el repositorio con más casos de uso y módulos funcionales;
