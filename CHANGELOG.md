@@ -18,6 +18,9 @@ Los cambios importantes del proyecto se documentan en este archivo.
 - Bloque 41: `registrar_ejecucion.py` genera el registro reproducible,
   conserva las notas manuales y bloquea ejecuciones sin servicio o con forma
   de secreto.
+- Bloque 41: respaldo explícito para el modelo de soporte, visible en
+  `/salud` y en el registro de ejecución. La guía de activación, pruebas
+  y retiro está en [docs/respaldos.md](docs/respaldos.md).
 
 ## Igor Inostroza - 2026-11-30
 

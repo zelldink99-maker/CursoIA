@@ -1,4 +1,8 @@
-# Plantilla de repositorio base — Especialización en Desarrollo con IA Generativa (Accenture)
+# Especialización en Desarrollo con IA Generativa (Accenture)
+
+<p align="center">
+  <img src="docs/IA.jpg" alt="Inteligencia artificial aplicada al desarrollo" width="800">
+</p>
 
 ## Instalación y configuración
 
@@ -53,9 +57,7 @@ excluye. Al terminar, puedes salir del entorno virtual con `deactivate`.
 > `requirements.txt`; instala con el entorno virtual activado para evitar
 > problemas de entornos administrados por el sistema.
 
-<p align="center">
-  <img src="docs/IA.jpg" alt="Inteligencia artificial aplicada al desarrollo" width="800">
-</p>
+
 
 Esta es la estructura base del proyecto para la Especialización en Desarrollo
 con IA Generativa. Se irá ampliando bloque a bloque hasta llegar a la
@@ -1143,6 +1145,10 @@ automático y se conservan en ejecuciones posteriores.
 La [guía del registro](docs/bloque-41-registro-ejecucion.md) explica su uso,
 la clasificación real/simulado y las protecciones ante secretos o servicios
 detenidos.
+
+La [guía de componentes de respaldo](docs/respaldos.md) explica cómo autorizar
+el respaldo de Gemini en soporte, comprobar qué modelo atiende y documentar
+su uso en el registro.
 
 ## Siguientes pasos
 
