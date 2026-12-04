@@ -8,6 +8,7 @@ import sys
 import time
 from collections.abc import Sequence
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Generator
@@ -54,6 +55,7 @@ if TYPE_CHECKING:
     from langchain_chroma import Chroma
 
 RUTA_REGISTRO = PROJECT_ROOT / "registros_latencia_costo.jsonl"
+_trace_id: ContextVar[str | None] = ContextVar("trace_id", default=None)
 PREGUNTA_PREDETERMINADA = "¿Qué errores reintenta el cliente y cuántos intentos hace?"
 PREGUNTAS_ACTIVIDAD_CORE = (
     PREGUNTA_PREDETERMINADA,
@@ -74,6 +76,17 @@ def medir(tiempos: dict[str, float], etapa: str) -> Generator[None, None, None]:
     tiempos[etapa] = time.perf_counter() - inicio
 
 
+@contextmanager
+def _contexto_traza() -> Generator[None, None, None]:
+    """Asigna una traza a la consulta y restaura el contexto anterior."""
+    token = _trace_id.set(f"trace-{uuid4().hex}")
+    try:
+        yield
+    finally:
+        _trace_id.reset(token)
+
+
+@_contexto_traza()
 def _ejecutar_consulta(
     pregunta: str,
     persist_directory: str | Path = RUTA_VECTORSTORE,
@@ -96,7 +109,6 @@ def _ejecutar_consulta(
         chat_model if chat_model is not None else crear_chat_modelo()
     )
 
-    trace_id = f"trace-{uuid4().hex[:8]}"
     eventos: list[dict[str, Any]] = []
 
     def registrar_evento(
@@ -110,9 +122,9 @@ def _ejecutar_consulta(
                 "ts": datetime.now(timezone.utc).isoformat(),
                 "level": nivel,
                 "msg": mensaje,
-                "trace_id": trace_id,
                 "evento": evento,
                 **campos,
+                "trace_id": _trace_id.get(),
             }
         )
 
@@ -215,7 +227,7 @@ def _ejecutar_consulta(
     )
     registro = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "trace_id": trace_id,
+        "trace_id": _trace_id.get(),
         "pregunta_len": len(pregunta),
         "k": k,
         "tiempos_ms": {
@@ -533,7 +545,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"USD {registro['costo_estimado_usd']:.8f}"
             )
     if len(registros_consultados) >= 2:
-        print("\ntrace_id fuera de cualquier consulta: None")
+        print(f"\ntrace_id fuera de cualquier consulta: {_trace_id.get()}")
     print(f"Registros agregados en {RUTA_REGISTRO}")
     return 0
 
