@@ -37,3 +37,6 @@ vectorstore_ejemplo/
 
 # Cuerpo temporal de curl (Bloque 36)
 /cuerpo.json
+
+# Evidencia reproducible (Bloques 40-41)
+# docs/registro_ejecucion.md se conserva versionado y no se ignora.

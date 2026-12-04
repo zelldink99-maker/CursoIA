@@ -1,5 +1,7 @@
 """Verifica la evidencia de ejecución completa sin levantar los servicios."""
 
+# Registro de la ejecucion completa de la solucion
+
 import re
 import subprocess
 import sys

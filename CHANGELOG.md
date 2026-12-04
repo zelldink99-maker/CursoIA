@@ -6,7 +6,7 @@ Los cambios importantes del proyecto se documentan en este archivo.
 
 ### Añadido
 
-- Bloque 40: suite end-to-end con doce escenarios reproducibles en
+- Bloque 40: suite end-to-end con catorce escenarios reproducibles en
   `escenarios.py`, ejecutor por interfaz o API en
   `ejecutar_escenarios.py` y guía completa en
   `docs/bloque-40-ejecucion-end-to-end.md`.
@@ -18,6 +18,10 @@ Los cambios importantes del proyecto se documentan en este archivo.
 - Bloque 41: `registrar_ejecucion.py` genera el registro reproducible,
   conserva las notas manuales y bloquea ejecuciones sin servicio o con forma
   de secreto.
+- Bloque 41: `docs/registro_ejecucion.md` conserva la evidencia automática
+  de 14 escenarios y las secciones manuales de interpretación.
+- Bloque 41: `verificar_registro.py` valida estructura, vigencia del commit,
+  cifras, notas manuales, declaración de respaldos y ausencia de secretos.
 - Bloque 41: respaldo explícito para el modelo de soporte, visible en
   `/salud` y en el registro de ejecución. La guía de activación, pruebas
   y retiro está en [docs/respaldos.md](docs/respaldos.md).
