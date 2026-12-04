@@ -13,6 +13,13 @@ def test_envio_trae_el_fragmento_de_envios():
     assert [f["texto"] for f in fragmentos] == ["Los envios tardan 5 dias habiles."]
 
 
+def test_despachos_trae_el_fragmento_de_envios():
+    fragmentos = recuperar("Hacen despachos a regiones?")
+    assert [f["texto"] for f in fragmentos] == [
+        "Los envios tardan 5 dias habiles."
+    ]
+
+
 def test_pregunta_fuera_del_manual_no_trae_nada():
     assert recuperar("¿Venden gift cards?") == []
 

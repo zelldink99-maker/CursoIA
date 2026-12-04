@@ -31,3 +31,10 @@ def test_cadena_completa_con_el_modelo_simulado():
         "Tienes 30 dias desde la compra para devolver.",
         ["manual.pdf"],
     )
+
+
+def test_una_pregunta_compuesta_recibe_las_dos_respuestas():
+    texto, fuentes = ejecutar("Cuanto tarda el envio y puedo devolver?")
+    assert "30 dias" in texto
+    assert "5 dias habiles" in texto
+    assert fuentes == ["manual.pdf"]

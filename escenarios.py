@@ -110,4 +110,22 @@ ESCENARIOS = [
         "estado": 422,
         "contiene": ["at most 500 characters"],
     },
+    {
+        "id": "E-13",
+        "categoria": "control",
+        "descripcion": "entrega a domicilio",
+        "pregunta": "Cuanto demora la entrega a domicilio?",
+        "estado": 200,
+        "contiene": ["5 dias habiles"],
+        "fuentes": ["manual.pdf"],
+    },
+    {
+        "id": "E-14",
+        "categoria": "control",
+        "descripcion": "despachos a regiones",
+        "pregunta": "Hacen despachos a regiones?",
+        "estado": 200,
+        "contiene": ["5 dias habiles"],
+        "fuentes": ["manual.pdf"],
+    },
 ]
