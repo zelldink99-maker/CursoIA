@@ -13,6 +13,8 @@ Los cambios importantes del proyecto se documentan en este archivo.
 - Bloque 40: ajuste iterativo de configuración y prompt, dos escenarios
   de control, pruebas parciales adicionales y bitácora de decisiones en
   `docs/bitacora_ajustes.md`.
+- Bloque 40: `verificar_ejecucion.py` con cinco comprobaciones EJE-1 a EJE-5
+  y guía final de ejecución documentada y repetible.
 
 ## Igor Inostroza - 2026-11-30
 
