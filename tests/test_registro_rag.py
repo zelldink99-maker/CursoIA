@@ -1,9 +1,11 @@
 """Pruebas del registro RAG sin red, credenciales ni costo de API."""
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess
 import sys
+from threading import Barrier
 from unittest.mock import Mock
 
 import pytest
@@ -385,7 +387,7 @@ def test_consulta_rechaza_indice_con_rutas_obsoletas_antes_del_modelo() -> None:
     modelo.invoke.assert_not_called()
 
 
-def test_consultas_independientes_reciben_trace_id_distintos() -> None:
+def test_consultas_simultaneas_reciben_trace_id_distintos() -> None:
     vectorstore = Mock()
     vectorstore.get.return_value = {
         "ids": ["doc"],
@@ -398,16 +400,26 @@ def test_consultas_independientes_reciben_trace_id_distintos() -> None:
         )
     ]
     modelo = Mock()
-    modelo.invoke.return_value = AIMessage(content="Dato estable [1].")
+    barrera = Barrier(2, timeout=5)
 
-    registros = [
-        registro_rag.registrar_consulta(
+    def responder(_prompt) -> AIMessage:
+        barrera.wait()
+        return AIMessage(content="Dato estable [1].")
+
+    modelo.invoke.side_effect = responder
+
+    def consultar(pregunta: str) -> dict:
+        registro = registro_rag.registrar_consulta(
             pregunta,
+            embeddings=Mock(),
             vectorstore=vectorstore,
             chat_model=modelo,
         )
-        for pregunta in ("Consulta uno", "Consulta dos")
-    ]
+        assert registro_rag._trace_id.get() is None
+        return registro
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        registros = list(executor.map(consultar, ("Consulta uno", "Consulta dos")))
 
     assert registros[0]["trace_id"] != registros[1]["trace_id"]
     for registro in registros:
@@ -431,6 +443,7 @@ def test_registrar_consulta_no_genera_respuesta_si_el_indice_esta_vacio() -> Non
         )
 
     modelo.invoke.assert_not_called()
+    assert registro_rag._trace_id.get() is None
 
 
 def test_actividad_core_imprime_pasos_compara_k_y_cuenta_jsonl(
