@@ -4,9 +4,10 @@ import sys
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 
 if __package__:
-    from . import cadena, config, logica
+    from . import cadena, config, logica, respaldo
     from .errores import registrar
     from .esquemas import (
         Consulta,
@@ -18,7 +19,7 @@ else:
     project_root = Path(__file__).resolve().parents[1]
     if str(project_root) not in sys.path:
         sys.path.insert(0, str(project_root))
-    from servicio import cadena, config, logica
+    from servicio import cadena, config, logica, respaldo
     from servicio.errores import registrar
     from servicio.esquemas import (
         Consulta,
@@ -63,15 +64,22 @@ registrar(app)
     "/salud",
     tags=["sistema"],
     summary="Comprobar el servicio",
-    responses=ERRORES_HTTP,
+    responses={**ERRORES_HTTP, 503: {"description": "Modelo no disponible."}},
 )
-def salud() -> dict[str, str]:
+def salud():
     """Indica si la API esta disponible."""
-    return {
-        "estado": "ok",
+    datos = {
         "entorno": config.entorno(),
         "modelo": "configurado" if config.modelo_configurado() else "sin clave",
     }
+    try:
+        activo = respaldo.elegir_modelo().nombre
+    except respaldo.ModeloNoDisponible as exc:
+        return JSONResponse(
+            {**datos, "estado": "error", "modelo_activo": "ninguno", "motivo": str(exc)},
+            status_code=503,
+        )
+    return {**datos, "estado": "ok", "modelo_activo": activo}
 
 
 @app.post(
@@ -92,8 +100,8 @@ def consultar(consulta: Consulta) -> Respuesta:
     include_in_schema=False,
 )
 def consultar_soporte(consulta: Consulta) -> dict[str, str | list[str]]:
-    """Ejecuta la cadena simulada del Bloque 39."""
-    texto, fuentes = cadena.ejecutar(consulta.pregunta)
+    """Ejecuta la cadena de soporte con el modelo activo."""
+    texto, fuentes = cadena.ejecutar(consulta.pregunta, respaldo.elegir_modelo())
     return {"respuesta": texto, "fuentes": fuentes}
 
 

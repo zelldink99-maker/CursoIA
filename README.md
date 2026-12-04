@@ -1,4 +1,8 @@
-# Plantilla de repositorio base — Especialización en Desarrollo con IA Generativa (Accenture)
+# Especialización en Desarrollo con IA Generativa (Accenture)
+
+<p align="center">
+  <img src="docs/IA.jpg" alt="Inteligencia artificial aplicada al desarrollo" width="800">
+</p>
 
 ## Instalación y configuración
 
@@ -53,9 +57,7 @@ excluye. Al terminar, puedes salir del entorno virtual con `deactivate`.
 > `requirements.txt`; instala con el entorno virtual activado para evitar
 > problemas de entornos administrados por el sistema.
 
-<p align="center">
-  <img src="docs/IA.jpg" alt="Inteligencia artificial aplicada al desarrollo" width="800">
-</p>
+
 
 Esta es la estructura base del proyecto para la Especialización en Desarrollo
 con IA Generativa. Se irá ampliando bloque a bloque hasta llegar a la
@@ -1129,6 +1131,24 @@ de escenarios, la bitácora, la disponibilidad de los servicios, el resultado
 de los escenarios y su repetibilidad. La
 [guía de ejecución completada](docs/bloque-40-ejecucion-completada.md)
 describe las cinco comprobaciones EJE-1 a EJE-5.
+
+## Bloque 41 — Registro de ejecución completa
+
+El generador [registrar_ejecucion.py](registrar_ejecucion.py) crea
+[registro_ejecucion.md](docs/registro_ejecucion.md) con el commit, el entorno,
+las imágenes, las pruebas, los ajustes y los resultados de los escenarios.
+
+Solo reescribe la zona automática entre `<!-- AUTO:INICIO -->` y
+`<!-- AUTO:FIN -->`. Las secciones manuales deben completarse debajo del final
+automático y se conservan en ejecuciones posteriores.
+
+La [guía del registro](docs/bloque-41-registro-ejecucion.md) explica su uso,
+la clasificación real/simulado y las protecciones ante secretos o servicios
+detenidos.
+
+La [guía de componentes de respaldo](docs/respaldos.md) explica cómo autorizar
+el respaldo de Gemini en soporte, comprobar qué modelo atiende y documentar
+su uso en el registro.
 
 ## Siguientes pasos
 
