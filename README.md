@@ -77,6 +77,7 @@ proyecto.
 | `docs/` | Guías por bloque, ficha de diseño y evidencias |
 | `data/` | Datos de prueba para los reportes |
 | `presupuesto/` y `prompts/` | Presupuesto del MVP y banco de prompts |
+| Raíz | `escenarios.py`, `ejecutar_escenarios.py`, `verificar_ejecucion.py` y `registrar_ejecucion.py` coordinan la ejecución end-to-end y el registro |
 
 
 ## Fundamentos de Gemini
@@ -1029,7 +1030,12 @@ la autorrevisión en el registro y comunícaselo a quien evalúe la actividad.
 
 ## Documentación adicional
 
-- [docs/bloque-40-ejecucion-end-to-end.md](docs/bloque-40-ejecucion-end-to-end.md): ejecución end-to-end, escenarios y diagnóstico reproducible.
+- [docs/bloque-40-ejecucion-end-to-end.md](docs/bloque-40-ejecucion-end-to-end.md): ejecución end-to-end y clasificación de fallos.
+- [docs/bloque-40-ajuste-iterativo.md](docs/bloque-40-ajuste-iterativo.md): ajustes iterativos de configuración y prompt.
+- [docs/bloque-40-ejecucion-completada.md](docs/bloque-40-ejecucion-completada.md): comprobaciones EJE-1 a EJE-5.
+- [docs/bloque-41-registro-ejecucion.md](docs/bloque-41-registro-ejecucion.md): registro reproducible y protección ante secretos.
+- [docs/registro_ejecucion.md](docs/registro_ejecucion.md): evidencia más reciente de la ejecución.
+- [docs/respaldos.md](docs/respaldos.md): activación y retiro del modelo de respaldo.
 - [docs/decision-arquitectura.md](docs/decision-arquitectura.md): decisiones de modelo, arquitectura y cálculo de costos.
 - [docs/limites_metrica.md](docs/limites_metrica.md): límites conocidos de precisión, cobertura y F1, rúbrica y recomendación de revisión manual.
 - [docs/decision_personalizacion.md](docs/decision_personalizacion.md): decisión de personalización aplicada al servicio RAG del proyecto.
@@ -1093,7 +1099,7 @@ componentes y registra los defectos detectados. Ejecuta
 ## Bloque 40 — Ejecución end-to-end con datos simulados
 
 La suite completa recorre la interfaz, la red HTTP y la cadena simulada
-mediante doce escenarios reproducibles. Los escenarios viven en
+mediante catorce escenarios reproducibles. Los escenarios viven en
 [escenarios.py](escenarios.py) y el ejecutor está en
 [ejecutar_escenarios.py](ejecutar_escenarios.py).
 
@@ -1149,6 +1155,21 @@ detenidos.
 La [guía de componentes de respaldo](docs/respaldos.md) explica cómo autorizar
 el respaldo de Gemini en soporte, comprobar qué modelo atiende y documentar
 su uso en el registro.
+
+Ejecuta `python verificar_registro.py` desde la raíz para comprobar la
+estructura del documento, las notas manuales, la vigencia del commit, las
+cifras, la declaración del respaldo y la ausencia de secretos.
+
+El cierre completo se puede reproducir con:
+
+```powershell
+docker compose up -d --build --wait
+python -m pytest -q
+python ejecutar_escenarios.py --dos-veces
+python verificar_ejecucion.py
+python registrar_ejecucion.py
+python verificar_registro.py
+```
 
 ## Siguientes pasos
 

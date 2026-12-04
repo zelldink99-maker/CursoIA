@@ -59,28 +59,35 @@ def comando(*args):
         encoding="utf-8",
         errors="replace",
     )
-    return resultado.returncode, (resultado.stdout + resultado.stderr).strip()
+    return resultado.returncode, resultado.stdout.strip()
 
 
 def commit_del_codigo():
     codigo, hash_corto = comando("git", "rev-parse", "--short", "HEAD")
     if codigo != 0:
         return "sin repositorio git"
-    _, cambios = comando(
+    codigo, cambios = comando(
         "git",
         "status",
         "--porcelain",
         "--",
         ".",
-        f":!{REGISTRO}",
+        ":(exclude)docs/**",
     )
+    if codigo != 0:
+        return f"{hash_corto} (estado sin verificar)"
     estado = "con cambios sin confirmar" if cambios else "sin cambios"
     return f"{hash_corto} ({estado})"
 
 
 def imagenes():
-    _, texto = comando("docker", "compose", "ps", "--format", "json")
-    filas = [json.loads(linea) for linea in texto.splitlines() if linea]
+    codigo, texto = comando("docker", "compose", "ps", "--format", "json")
+    if codigo != 0 or not texto:
+        return "sin imágenes de Compose verificadas"
+    filas = (
+        json.loads(texto) if texto.startswith("[")
+        else [json.loads(linea) for linea in texto.splitlines() if linea]
+    )
     return ", ".join(
         f"{fila['Image']} ({fila['Health'] or fila['State']})"
         for fila in filas
@@ -88,13 +95,14 @@ def imagenes():
 
 
 def pruebas():
-    _, texto = comando(sys.executable, "-m", "pytest", "-q")
+    codigo, texto = comando(sys.executable, "-m", "pytest", "-q")
     pasan = re.search(r"(\d+) passed", texto)
     fallan = re.search(r"(\d+) failed", texto)
-    return (
-        int(pasan.group(1)) if pasan else 0,
-        int(fallan.group(1)) if fallan else 0,
-    )
+    omitidas = re.search(r"(\d+) skipped", texto)
+    errores = re.search(r"(\d+) errors?\b", texto)
+    aprobadas = int(pasan[1]) if pasan else 0
+    fallidas = (int(fallan[1]) if fallan else 0) + (int(errores[1]) if errores else 0)
+    return aprobadas, fallidas or int(codigo != 0), int(omitidas[1]) if omitidas else 0
 
 
 def iteraciones():
@@ -131,7 +139,7 @@ def modelo_activo():
 def zona_automatica():
     resultados = ee.correr("interfaz")
     cumplidos = sum(1 for resultado in resultados if not resultado["motivos"])
-    pasan, fallan = pruebas()
+    pasan, fallan, omitidas = pruebas()
     hechas, conservadas = iteraciones()
     ahora = datetime.datetime.now(datetime.timezone.utc)
     lineas = [
@@ -161,7 +169,7 @@ def zona_automatica():
         "",
         f"- Escenarios: {cumplidos} de {len(resultados)} cumplidos "
         "(por la interfaz).",
-        f"- Pruebas automáticas: {pasan} pasan, {fallan} fallan.",
+        f"- Pruebas automáticas: {pasan} pasan, {fallan} fallan, {omitidas} omitidas.",
         f"- Ajustes: {hechas} iteraciones, {conservadas} conservadas "
         "(ver docs/bitacora_ajustes.md).",
         "",
