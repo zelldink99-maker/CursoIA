@@ -2,6 +2,15 @@
 
 Los cambios importantes del proyecto se documentan en este archivo.
 
+## 2026-12-04
+
+### Añadido
+
+- Bloque 40: suite end-to-end con doce escenarios reproducibles en
+  `escenarios.py`, ejecutor por interfaz o API en
+  `ejecutar_escenarios.py` y guía completa en
+  `docs/bloque-40-ejecucion-end-to-end.md`.
+
 ## Igor Inostroza - 2026-11-30
 
 Responsable: Igor Inostroza
