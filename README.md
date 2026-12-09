@@ -1,13 +1,31 @@
 # Especialización en Desarrollo con IA Generativa (Accenture)
 
+Este repositorio reúne una API local de reportes post-ETL, un flujo de soporte
+con recuperación simulada y ejercicios de evaluación de modelos generativos.
+Los reportes se calculan desde CSV; los ejemplos de Gemini pueden requerir
+credenciales y generar costos. Esta guía empieza por instalar y comprobar el
+proyecto; las guías por bloque documentan las actividades y sus evidencias.
+
 <p align="center">
   <img src="docs/IA.jpg" alt="Inteligencia artificial aplicada al desarrollo" width="800">
 </p>
 
-## Instalación y configuración
+## Requisitos
+
+- Python 3.11 o superior para ejecutar la API, los scripts y las pruebas.
+- Docker con Compose solo si vas a ejecutar la composición de contenedores.
+- Para Compose, los puertos locales 8000 y 8080 deben estar disponibles.
+
+Comprueba las versiones con `python --version` y, si usarás Docker,
+`docker compose version`. Los valores de Python y puertos se contrastan con
+[Dockerfile](Dockerfile) y [compose.yaml](compose.yaml).
+
+## Instalación
 
 Usa Python 3.11 o superior. Abre una terminal en la raíz del repositorio y crea
-un entorno virtual antes de instalar las dependencias.
+un entorno virtual antes de instalar las dependencias. Para desarrollo local,
+instala `requirements.txt` (incluye las herramientas de prueba); la imagen
+Docker instala el conjunto mínimo `requirements-runtime.txt`.
 
 ### Windows (PowerShell)
 
@@ -46,38 +64,132 @@ cp .env.example .env
 En otras distribuciones, instala el paquete `venv` correspondiente a tu
 versión de Python si fuera necesario.
 
-La clave de Gemini es necesaria para los ejemplos que llaman al modelo, pero no
-para iniciar la API local de reportes. Para usar Gemini, edita `.env`, reemplaza
-`tu_llave_aqui` por tu clave y configura `modeloIA=gemini-3.8-flash` (o
-`modeloIA=gemini-3.5-flash`). No compartas ni subas `.env`: `.gitignore` lo
-excluye. Al terminar, puedes salir del entorno virtual con `deactivate`.
+En Windows, si PowerShell bloquea `Activate.ps1`, permite scripts firmados
+localmente solo en esa ventana y vuelve a activar el entorno:
+
+```powershell
+Set-ExecutionPolicy -Scope Process RemoteSigned
+.venv\Scripts\Activate.ps1
+```
+
+Como alternativa, activa el entorno desde CMD con
+`.venv\Scripts\activate.bat`.
 
 > **Importante:** no instales paquetes con `pip install dotenv` ni directamente
 > en el Python del sistema. El proyecto necesita `python-dotenv`, declarado en
 > `requirements.txt`; instala con el entorno virtual activado para evitar
 > problemas de entornos administrados por el sistema.
 
+## Configuración
 
+La fuente de verdad de las variables es `.env.example` y el código que las
+lee:
 
-Esta es la estructura base del proyecto para la Especialización en Desarrollo
-con IA Generativa. Se irá ampliando bloque a bloque hasta llegar a la
-aplicación completa del Gate 3. En este repositorio se practica el envío de
-preguntas a la API de Gemini, la medición de latencia, la estimación del costo
-de los tokens de una respuesta y la validación local de módulos auxiliares del
-proyecto.
+- `GEMINI_API_KEY` (secreto): vacía por defecto; no hace falta para reportes
+  locales. Se usa en las actividades que llaman a Gemini.
+- `ENTORNO` (configuración): `desarrollo` por defecto.
+- `MODELO` (soporte): `simulado` por defecto; `real` solicita el modelo real.
+- `PERMITIR_RESPALDO` (soporte): `0` por defecto; `1` permite usar el respaldo
+  cuando el modelo real no está disponible.
+- `modeloIA` (Gate 2): modelo Gemini de los ejercicios; por defecto
+  `gemini-3.8-flash`. La plantilla admite `gemini-3.5-flash` y
+  `gemini-3.8-flash`.
+
+La API de reportes no necesita clave. Para usar Gemini en los ejercicios,
+edita `.env` y agrega tu clave. No compartas ni subas `.env`: `.gitignore` lo
+excluye. Al terminar, puedes salir del entorno virtual con `deactivate`.
+
+## Cómo arrancar
+
+Desde la raíz, con el entorno virtual activado, inicia la API de reportes:
+
+```powershell
+python -m uvicorn servicio.main:app --host 127.0.0.1 --port 8000
+```
+
+Para ejecutar con Docker Compose, consulta
+[Arrancar con Docker Compose](#arrancar-con-docker-compose).
+
+## Cómo comprobar que funciona
+
+Con Uvicorn en ejecución, `GET /salud` debe devolver `estado: ok`,
+`modelo_activo: simulado` y `modelo: sin clave`. La API de reportes publica
+`GET /salud` y `POST /consultas`; prueba un reporte con:
+
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:8000/consultas `
+  -ContentType "application/json" `
+  -Body '{"pregunta":"¿Cuánto se vendió en noviembre de 2026?"}'
+```
+
+La respuesta debe incluir ventas totales `300`, periodo `2026-11` y la fuente
+`data/ventas_prueba.csv`. La cadena de soporte es independiente y tiene la ruta
+`POST /soporte/consultas`; usa el modelo `simulado` por defecto y no aparece en
+la documentación OpenAPI. Puedes probarla directamente con:
+
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:8000/soporte/consultas `
+  -ContentType "application/json" `
+  -Body '{"pregunta":"¿Cuánto tarda el envío?"}'
+```
+
+## Pruebas
+
+Desde la raíz, ejecuta toda la suite local:
+
+```console
+python -m pytest -q
+```
+
+Para verificar por separado la matriz, las mitigaciones y sus riesgos, sigue
+los comandos de las secciones correspondientes más adelante.
+
+## Decisiones técnicas
+
+- **Reportes deterministas desde CSV.** Se calculan con Python para que las
+  métricas sean reproducibles y no dependan del texto generado por un modelo;
+  el costo es que el reporte solo cubre los datos locales disponibles.
+- **Recuperación de soporte por palabras clave.** Es simple y repetible sin
+  red, pero puede confundir el sentido de una pregunta; se registra como riesgo
+  aceptado en [la matriz del Bloque 43](docs/matriz_riesgos_bloque43.md).
+- **Modo simulado por omisión.** Permite probar sin credenciales; para usar
+  Gemini hay que configurar el entorno y las llamadas pueden generar costos.
+
+## Limitaciones conocidas
+
+- La recuperación de soporte por palabras puede responder sobre plazos de
+  envío a una pregunta sobre cómo enviar una reclamación.
+- El detector mecánico de fundamentación no detecta afirmaciones agregadas ni
+  cifras escritas con letras; esas sondas requieren revisión manual.
+- Las limitaciones y sus decisiones están registradas en
+  [docs/matriz_riesgos_bloque43.md](docs/matriz_riesgos_bloque43.md) y
+  [docs/registro_alucinaciones.md](docs/registro_alucinaciones.md).
+
+## Diario de fricción
+
+La auditoría inicial de este README y sus fuentes está en
+[docs/diario_de_friccion.md](docs/diario_de_friccion.md). Para contar las filas
+y comprobar que el README conserva las secciones que esas fricciones pedían:
+
+```console
+python contar_friccion.py
+python contar_friccion.py --readme README.md
+```
 
 ## Estructura del proyecto
 
 | Carpeta | Contenido |
 | --- | --- |
 | `src/GATE_2/` | Actividades, módulos y rúbrica del Gate 2 |
-| `servicio/` | API de reportes de calidad y ventas |
-| `scripts/` | Verificadores, resumen de la ficha y generador del diagrama |
+| `servicio/` | API de reportes, cadena de soporte, seguridad y fundamentación |
+| `scripts/` | Clientes y verificadores de API, Docker, secretos y ficha |
 | `tests/` | Pruebas automatizadas y autochequeo del Gate 2 |
-| `docs/` | Guías por bloque, ficha de diseño y evidencias |
+| `docs/` | Guías por bloque, ficha de diseño, matrices y registros |
 | `data/` | Datos de prueba para los reportes |
 | `presupuesto/` y `prompts/` | Presupuesto del MVP y banco de prompts |
-| Raíz | `escenarios.py`, `ejecutar_escenarios.py`, `verificar_ejecucion.py` y `registrar_ejecucion.py` coordinan la ejecución end-to-end y el registro |
+| Raíz | `escenarios.py`, `ejecutar_escenarios.py`, matrices, registradores y verificadores end-to-end |
 
 ## Matriz de Pruebas
 
@@ -963,9 +1075,9 @@ usa `scripts/verificar_imagen.py` del Bloque 37.
 - 🖨️ **Imprimir la clave al depurar.** Los registros se guardan y pueden compartirse. Registra únicamente si el servicio recibió la clave.
 - 📩 **Compartir `.env` por correo o mensajería.** Comparte `.env.example` para indicar qué variables hacen falta. Cada persona debe generar y usar su propia clave.
 
-### Composición de servicios y revisión entre pares
+## Composición de servicios y revisión entre pares
 
-## Requisitos
+### Requisitos de Docker Compose
 
 - Docker en ejecución con Compose. Comprueba con `docker compose version`.
 - Puertos locales 8000 y 8080 libres. En PowerShell, comprueba si hay procesos
@@ -973,7 +1085,7 @@ usa `scripts/verificar_imagen.py` del Bloque 37.
 - Python 3.11 o superior para los verificadores. Ejecuta los comandos desde
   la raíz del clon.
 
-## Configuración
+### Configuración de Docker Compose
 
 Para esta práctica usa `.env.example`, que deja `GEMINI_API_KEY` vacía y
 define `ENTORNO=desarrollo`.
@@ -993,7 +1105,7 @@ tienen prioridad sobre el archivo. Usa `config --quiet` para validar y
 `config --services` para listar servicios. La salida de `config` por sí sola
 incluye los valores resueltos.
 
-## Cómo arrancar
+### Arrancar con Docker Compose
 
 Abre una terminal de PowerShell dedicada a la práctica:
 
@@ -1007,7 +1119,7 @@ docker compose --env-file .env.example up -d --build --wait
 - **API** en http://127.0.0.1:8000/docs y salud en http://127.0.0.1:8000/salud.
 - **Interfaz** en http://127.0.0.1:8080.
 
-## Cómo comprobar que funciona
+### Comprobar Docker Compose
 
 1. Ejecuta `docker compose --env-file .env.example ps`. Los dos servicios
    deben aparecer como `healthy`.
@@ -1032,7 +1144,7 @@ Espera 7 de 7 reglas por Dockerfile, 5 de 5 comprobaciones de secretos por
 imagen y 7 de 7 en el stack. El verificador de entrega llega a 7 de 7
 cuando también está completo el registro de revisión.
 
-## Cómo detener
+### Detener Docker Compose
 
 ```powershell
 docker compose --env-file .env.example down
@@ -1041,7 +1153,7 @@ docker compose --env-file .env.example down
 Si usaste la configuración local, omite `--env-file .env.example` también
 al detener. Después de `down`, la lista de contenedores del proyecto queda vacía.
 
-## Problemas frecuentes
+### Problemas frecuentes de Docker Compose
 
 - **Puerto ocupado**. Libera el 8000 o el 8080. Si cambias el puerto publicado,
   actualiza `compose.yaml`, las direcciones del README y `scripts/verificar_stack.py`.
