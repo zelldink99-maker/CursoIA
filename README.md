@@ -88,10 +88,11 @@ lee:
 - `GEMINI_API_KEY` (secreto): vacía por defecto; no hace falta para reportes
   locales. Se usa en las actividades que llaman a Gemini.
 - `ENTORNO` (configuración): `desarrollo` por defecto.
-- `MODELO` (soporte): `simulado` por defecto; `real` solicita el modelo real.
-- `PERMITIR_RESPALDO` (soporte): `0` por defecto; `1` permite usar el respaldo
+- `MODELO` (configuración; soporte): `simulado` por defecto; `real` solicita
+  el modelo real.
+- `PERMITIR_RESPALDO` (configuración; soporte): `0` por defecto; `1` permite usar el respaldo
   cuando el modelo real no está disponible.
-- `modeloIA` (Gate 2): modelo Gemini de los ejercicios; por defecto
+- `modeloIA` (configuración; Gate 2): modelo Gemini de los ejercicios; por defecto
   `gemini-3.8-flash`. La plantilla admite `gemini-3.5-flash` y
   `gemini-3.8-flash`.
 
@@ -177,6 +178,38 @@ y comprobar que el README conserva las secciones que esas fricciones pedían:
 python contar_friccion.py
 python contar_friccion.py --readme README.md
 ```
+
+## Verificación del README y prueba en frío
+
+El verificador cruza el README con las variables, rutas, comandos, puertos,
+secretos y versión de Python reales del proyecto. También ejecuta la suite de
+pruebas local:
+
+```console
+python verificar_readme.py
+```
+
+Para comprobar las funciones del verificador y las diez secciones del diario:
+
+```console
+python -m pytest tests/parciales/test_readme.py -q
+```
+
+La prueba en frío clona la última versión guardada en Git, crea un entorno
+virtual, sigue los comandos del README, corre las pruebas y verifica la API.
+Guarda primero en un commit el README y los archivos nuevos; un clon no incluye
+cambios sin commit. Antes de ejecutarla, asegúrate también de que el puerto 8000
+esté libre:
+
+```console
+python probar_en_frio.py
+```
+
+La actividad completa y sus casos de fallo están documentados en el propio
+verificador y en la prueba en frío; ambos terminan con código distinto de cero
+si encuentran una discrepancia.
+Para la metodología, los fallos esperados y el autochequeo, consulta
+[docs/bloque-44-readme-tecnico.md](docs/bloque-44-readme-tecnico.md).
 
 ## Estructura del proyecto
 
