@@ -1,0 +1,13 @@
+﻿id_venta,fecha,id_producto,categoria,region,cantidad,precio_unitario_clp,id_linea,descuento_clp
+D01,2025-11-03,CAF,Alimentos,Metropolitana,2,5000,1,0
+D02,2025-11-12,VAS,Hogar,Valparaíso,1,8000,1,0
+D03,2025-12-03,CAF,Alimentos,Biobío,1,5000,1,0
+D04,2025-12-10,LÁM,Hogar,Metropolitana,1,12000,1,0
+D05,2026-11-02,CAF,Alimentos,Metropolitana,3,5000,1,1000
+D05,2026-11-02,VAS,Hogar,Metropolitana,1,8000,2,0
+D06,2026-11-08,CAF,Alimentos,Biobío,2,5000,1,0
+D07,2026-11-20,LÁM,Hogar,Valparaíso,1,12000,1,0
+D08,2026-12-03,CAF,Alimentos,Metropolitana,2,5000,1,0
+D09,2026-12-05,VAS,Hogar,Biobío,2,8000,1,1000
+D10,2026-12-06,LÁM,Hogar,Valparaíso,1,12000,1,0
+D11,2026-12-07,CAF,Alimentos,Biobío,1,5000,1,0

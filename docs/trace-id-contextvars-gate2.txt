@@ -1,0 +1,49 @@
+TRACE_ID AISLADO Y REGISTRO JSONL EN GATE 2
+
+Alcance
+
+Cada consulta del flujo RAG de GATE 2 recibe su propio trace_id. El
+identificador permite correlacionar los eventos de esa consulta en el
+registro estructurado, incluso cuando hay consultas simultáneas.
+
+Cómo funciona
+
+1. src/GATE_2/registro_rag.py, línea 58. Se declara el ContextVar
+   _trace_id con valor por defecto None.
+2. Líneas 79–89. El decorador @_contexto_traza() abre el ámbito de la
+   consulta. set() asigna un ID con el prefijo trace- seguido de un UUID
+   y devuelve un token con el que se puede restaurar el valor anterior.
+3. Líneas 114–128 y 228–243. registrar_evento() lee el ID del contexto
+   activo. El registro final de la consulta y sus eventos comparten ese ID.
+4. Líneas 83–86. El bloque finally llama a reset(token) al salir del
+   ámbito, incluso si ocurre una excepción. Fuera de la consulta, el
+   valor vuelve a None cuando no había un contexto previo.
+
+Contenido y ubicación del registro
+
+guardar_registro() agrega un objeto JSON por línea a
+registros_latencia_costo.jsonl, en la raíz del proyecto, por defecto.
+La ruta se define en src/GATE_2/registro_rag.py, línea 57, y la escritura
+en modo de anexado está en las líneas 288–294.
+
+El registro incluye fecha y hora UTC, trace_id, longitud de la pregunta,
+k, duración por etapa, tiempo total, tokens, costo estimado, conteos de
+documentos y eventos. Cada evento tiene su propia marca de tiempo, nivel,
+nombre, mensaje y trace_id. El JSONL omite el texto de la pregunta,
+el contexto recuperado y la respuesta generada.
+
+Cómo verificar el aislamiento
+
+Desde la raíz del repositorio, con el entorno virtual de Windows:
+
+  .\venv\Scripts\python.exe -m pytest -q tests/test_registro_rag.py::test_consultas_simultaneas_reciben_trace_id_distintos
+
+La prueba está en tests/test_registro_rag.py, línea 390. Pasó en la
+verificación realizada. Comprueba que dos consultas simultáneas reciben
+IDs distintos, que cada evento lleva el ID de su consulta y que el valor
+del ContextVar se restaura al terminar.
+
+Referencias del proyecto
+
+- README.md, sección de seguridad, trazas y supervisión humana.
+- docs/bloque-28-latencia-costo-rag.md, uso y formato del archivo JSONL.

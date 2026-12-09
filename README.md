@@ -6,6 +6,10 @@ Los reportes se calculan desde CSV; los ejemplos de Gemini pueden requerir
 credenciales y generar costos. Esta guía empieza por instalar y comprobar el
 proyecto; las guías por bloque documentan las actividades y sus evidencias.
 
+La demo [VentasETL AI](ventas_etl/README.md) agrega carga de Excel, PostgreSQL,
+dashboard, reportes y chat de ventas. Su guía incluye las muestras sintéticas y
+el recorrido de presentación.
+
 <p align="center">
   <img src="docs/IA.jpg" alt="Inteligencia artificial aplicada al desarrollo" width="800">
 </p>

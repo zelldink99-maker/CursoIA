@@ -1,0 +1,41 @@
+name: ventas-etl
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ventas
+      POSTGRES_USER: ventas
+      POSTGRES_PASSWORD: ${VENTAS_DB_PASSWORD:?Genere primero el archivo .env de VentasETL}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ventas -d ventas"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build:
+      context: .
+      additional_contexts:
+        legado: ../servicio
+    environment:
+      VENTAS_DB_HOST: db
+      VENTAS_DB_PASSWORD: ${VENTAS_DB_PASSWORD:?Genere primero el archivo .env de VentasETL}
+      VENTAS_DATA: /datos
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      VENTAS_OPENAI_MODEL: ${VENTAS_OPENAI_MODEL:-}
+    ports:
+      - "127.0.0.1:${VENTAS_HTTP_PORT:-8090}:8090"
+    volumes:
+      - archivos:/datos
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/api/v1/salud', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  postgres:
+  archivos:
