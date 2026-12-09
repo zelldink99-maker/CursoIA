@@ -79,6 +79,18 @@ proyecto.
 | `presupuesto/` y `prompts/` | Presupuesto del MVP y banco de prompts |
 | Raíz | `escenarios.py`, `ejecutar_escenarios.py`, `verificar_ejecucion.py` y `registrar_ejecucion.py` coordinan la ejecución end-to-end y el registro |
 
+## Matriz de Pruebas
+
+La matriz propia del proyecto está en `matriz_pruebas.py`. Contiene escenarios
+válidos, inválidos y de borde que protegen los requisitos imprescindibles
+de la ficha.
+
+```console
+python ejecutar_matriz.py --escribir
+python verificar_matriz.py
+python -m pytest tests/parciales/test_matriz.py -q
+```
+
 
 ## Fundamentos de Gemini
 
