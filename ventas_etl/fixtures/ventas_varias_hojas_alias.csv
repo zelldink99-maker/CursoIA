@@ -1,0 +1,5 @@
+﻿Pedido,Día,Producto,Familia,Región,Unidades,Precio CLP,Línea,Descuento CLP
+M05,2026-11-02,CAF,Alimentos,Metropolitana,3,5000,1,1000
+M06,2026-11-02,VAS,Hogar,Metropolitana,1,8000,2,0
+M07,2026-11-08,CAF,Alimentos,Biobío,2,5000,1,0
+M08,2026-11-20,LÁM,Hogar,Valparaíso,1,12000,1,0

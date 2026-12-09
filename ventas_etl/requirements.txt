@@ -1,0 +1,11 @@
+fastapi==0.143.0
+uvicorn==0.46.0
+psycopg[binary]==3.2.13
+openpyxl==3.1.5
+defusedxml==0.7.1
+xlrd==2.0.2
+python-multipart==0.0.26
+argon2-cffi==25.1.0
+reportlab==4.4.9
+tzdata==2026.2
+

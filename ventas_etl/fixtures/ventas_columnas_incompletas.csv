@@ -1,0 +1,4 @@
+﻿id_venta,fecha,id_producto,categoria,cantidad,precio_unitario_clp,id_linea,descuento_clp
+D01,2025-11-03,CAF,Alimentos,2,5000,1,0
+D02,2025-11-12,VAS,Hogar,1,8000,1,0
+D03,2025-12-03,CAF,Alimentos,1,5000,1,0
