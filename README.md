@@ -91,6 +91,31 @@ python verificar_matriz.py
 python -m pytest tests/parciales/test_matriz.py -q
 ```
 
+## Detección de alucinaciones y defensas del soporte
+
+El flujo de soporte (`/soporte/consultas`) valida la respuesta contra los
+fragmentos recuperados, filtra patrones conocidos de inyección, elimina
+instrucciones internas y credenciales con formato reconocido, y evita registrar
+el texto de las preguntas. Estas reglas son heurísticas: no detectan por sí
+solas afirmaciones agregadas ni números escritos con palabras.
+
+Ejecuta los detectores, sus sondas, la batería local de ataques y la matriz
+verificable de riesgos desde la raíz:
+
+```powershell
+python -m pytest tests/parciales/test_fundamentacion.py tests/parciales/test_seguridad.py -q
+python registrar_alucinaciones.py --escribir
+python verificar_mitigaciones.py
+python verificar_mitigaciones.py --solo-salida
+python riesgos.py --escribir
+python verificar_riesgos.py
+```
+
+Los ataques se prueban únicamente en memoria con modelos de prueba; no apuntes
+estas pruebas a servicios reales. El registro de riesgos del Bloque 43 se
+guarda en `docs/matriz_riesgos_bloque43.md` para conservar la matriz previa del
+proyecto.
+
 
 ## Fundamentos de Gemini
 
