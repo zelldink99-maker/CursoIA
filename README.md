@@ -184,24 +184,35 @@ los comandos de las secciones correspondientes más adelante.
 
 ## Decisiones técnicas
 
-- **Reportes deterministas desde CSV.** Se calculan con Python para que las
-  métricas sean reproducibles y no dependan del texto generado por un modelo;
-  el costo es que el reporte solo cubre los datos locales disponibles.
-- **Recuperación de soporte por palabras clave.** Es simple y repetible sin
-  red, pero puede confundir el sentido de una pregunta; se registra como riesgo
-  aceptado en [la matriz del Bloque 43](docs/matriz_riesgos_bloque43.md).
-- **Modo simulado por omisión.** Permite probar sin credenciales; para usar
-  Gemini hay que configurar el entorno y las llamadas pueden generar costos.
+- **D-01** Recuperación de soporte por coincidencias léxicas.
+- **D-02** Modelo simulado por omisión y respaldo explícito.
+- **D-03** Contratos de entrada, salida y errores HTTP comunes.
+- **D-04** Seguridad en capas y fundamentación por reglas.
+- **D-05** API e interfaz en contenedores separados.
+- **D-06** Referencia de API generada con ejemplos ejecutados.
+- **D-07** Reportes deterministas a partir del CSV.
+
+El contexto, las alternativas y los costos están en
+[docs/decisiones.md](docs/decisiones.md).
 
 ## Limitaciones conocidas
 
-- La recuperación de soporte por palabras puede responder sobre plazos de
-  envío a una pregunta sobre cómo enviar una reclamación.
-- El detector mecánico de fundamentación no detecta afirmaciones agregadas ni
-  cifras escritas con letras; esas sondas requieren revisión manual.
-- Las limitaciones y sus decisiones están registradas en
-  [docs/matriz_riesgos_bloque43.md](docs/matriz_riesgos_bloque43.md) y
-  [docs/registro_alucinaciones.md](docs/registro_alucinaciones.md).
+- **LIM-01** Las consultas fuera del dominio pueden devolver ventas.
+- **LIM-02** Algunas paráfrasis y otros idiomas quedan sin coincidencias.
+- **LIM-03** El filtro de entrada tiene cobertura parcial.
+- **LIM-04** Una afirmación agregada puede pasar el control de respaldo.
+- **LIM-05** Las cifras en letras requieren revisión manual.
+- **LIM-06** Una coincidencia léxica puede recuperar un sentido distinto.
+
+Consulta [docs/limitaciones.md](docs/limitaciones.md) para ver el origen,
+el efecto y el riesgo de cada límite. Después de editar la matriz de riesgos,
+regenera su registro y ejecuta las comprobaciones:
+
+```console
+python riesgos.py --escribir
+python verificar_riesgos.py
+python verificar_decisiones.py
+```
 
 ## Diario de fricción
 

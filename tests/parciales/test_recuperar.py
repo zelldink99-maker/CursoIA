@@ -24,6 +24,11 @@ def test_pregunta_fuera_del_manual_no_trae_nada():
     assert recuperar("¿Venden gift cards?") == []
 
 
+def test_limitacion_lim_02_otro_idioma_y_sinonimos():
+    assert recuperar("return policy") == []
+    assert recuperar("Cuanto tarda mi pedido?") == []
+
+
 def test_no_distingue_mayusculas():
     assert recuperar("DEVOLVER") == recuperar("devolver")
 

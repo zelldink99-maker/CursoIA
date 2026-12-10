@@ -13,3 +13,5 @@ La matriz cubre la API post-ETL y el flujo RAG. Las valoraciones iniciales son e
 | Datos post-ETL incompletos o duplicados | Los reportes pueden mostrar agregados incorrectos. | 2 | 3 | Medio (6) | Verificar conteos de filas procesadas y rechazadas, duplicados y valores faltantes con casos de prueba del reporte de calidad. | Responsable de datos |
 
 Los responsables revisan las estimaciones con evidencia de pruebas o incidentes. Los riesgos altos y críticos requieren revisión humana antes de cerrar la evaluación o desplegar su mitigación.
+
+Los riesgos de funcionamiento enlazados por identificador a las limitaciones del Bloque 45 se mantienen en la [matriz de riesgos verificada](matriz_riesgos_bloque43.md).
