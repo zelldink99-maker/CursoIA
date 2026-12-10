@@ -40,7 +40,8 @@ def test_comprobar_acepta_el_documento_nuevo(tmp_path, monkeypatch):
     assert g.main([]) == 0
     assert g.main(["--comprobar"]) == 0
     documento = nuevo.read_text(encoding="utf-8")
-    assert documento.count("#### E-") == 7
+    assert documento.count("#### E-") == 9
+    assert documento.count("'@ | python -") == 9
     for estado in (200, 404, 405, 422, 500, 503):
         assert f"Respuesta HTTP **{estado}**" in documento
 

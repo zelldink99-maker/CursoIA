@@ -129,7 +129,12 @@ Invoke-RestMethod -Method Post `
 ```
 
 La respuesta debe incluir ventas totales `300`, periodo `2026-11` y la fuente
-`data/ventas_prueba.csv`. La cadena de soporte es independiente y tiene la ruta
+`data/ventas_prueba.csv`. En Windows PowerShell puedes usar `curl.exe` para
+consultar `GET /salud` y los bloques de Python de la referencia para enviar JSON.
+El [reporte de calidad de ejemplo](docs/api.md#e-08-reporte-de-calidad-del-csv-de-prueba)
+permite contrastar las filas procesadas y rechazadas.
+
+La cadena de soporte es independiente y tiene la ruta
 `POST /soporte/consultas`; usa el modelo `simulado` por defecto y no aparece en
 la documentación OpenAPI. Puedes probarla directamente con:
 
@@ -143,7 +148,7 @@ Invoke-RestMethod -Method Post `
 ## Referencia de la API (Bloque 45)
 
 [docs/api.md](docs/api.md) describe los endpoints públicos, sus parámetros y
-los estados HTTP. Incluye siete peticiones ejecutadas en memoria contra
+los estados HTTP. Incluye nueve peticiones ejecutadas en memoria contra
 FastAPI. Desde la raíz, con el entorno virtual activo, puedes regenerar la
 referencia y verificar si coincide con el servicio:
 
@@ -156,6 +161,15 @@ python -m pytest tests/parciales/test_api_md.py -q
 La generación usa las dependencias de `requirements.txt` y el CSV de prueba
 del repositorio. Los ejemplos funcionan sin levantar Uvicorn ni usar claves.
 Cuando agregues una operación a OpenAPI, añade su petición en `ejemplos_api.py`.
+
+La [prueba cruzada de transferencia](docs/prueba_transferencia.md) contiene el
+protocolo para un compañero y el registro de las pasadas. Guarda los tiempos y
+observaciones reales en `transferencia.py`, luego regenera y verifica el registro:
+
+```console
+python registrar_transferencia.py --escribir
+python verificar_transferencia.py
+```
 
 ## Pruebas
 

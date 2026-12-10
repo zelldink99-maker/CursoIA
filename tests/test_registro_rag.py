@@ -350,6 +350,7 @@ def test_consulta_filtra_inyeccion_y_no_persiste_pregunta_ni_contexto(
 
     registro = registro_rag.registrar_consulta(
         pregunta,
+        embeddings=Mock(),
         vectorstore=vectorstore,
         chat_model=modelo,
     )
