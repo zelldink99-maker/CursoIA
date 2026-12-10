@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from ejemplos_api import EJEMPLOS
+from ejemplos_api import EJEMPLOS, SALUD_CAMPOS
 from servicio import logica
 from servicio.main import app
 
@@ -52,6 +52,15 @@ def curl(ejemplo):
         cuerpo = json.dumps(ejemplo["json"], ensure_ascii=False)
         comando += f" -H 'Content-Type: application/json' -d {shlex.quote(cuerpo)}"
     return comando
+
+
+def python_en_powershell(ejemplo):
+    cuerpo = f", json={ascii(ejemplo['json'])}" if "json" in ejemplo else ""
+    return [
+        "```powershell", "@'", "import httpx2",
+        f"r = httpx2.request({ejemplo['metodo']!r}, {ascii(BASE + ejemplo['ruta'])}{cuerpo})",
+        "print(r.status_code, r.text)", "'@ | python -", "```", "",
+    ]
 
 
 def operaciones(spec):
@@ -116,6 +125,7 @@ def seccion_ejemplo(cliente, ejemplo):
         lineas += ["Ejemplo ejecutado con el CSV de ventas ausente en un directorio temporal.", ""]
     return lineas + [
         "```bash", curl(ejemplo), "```", "",
+    ] + python_en_powershell(ejemplo) + [
         f"Respuesta HTTP **{estado}**.", "",
         "```json", json.dumps(cuerpo, ensure_ascii=False, indent=2), "```", "",
     ]
@@ -159,6 +169,19 @@ def seccion_operacion(spec, metodo, ruta, operacion):
         if descripcion == "Successful Response":
             descripcion = "Respuesta correcta."
         lineas.append(f"| {estado} | {descripcion} |")
+    if (metodo, ruta) == ("GET", "/salud"):
+        lineas += ["", "### Campos de la respuesta", "", "| Campo | Significado |", "|---|---|"]
+        for campo, descripcion in SALUD_CAMPOS.items():
+            lineas.append(f"| `{campo}` | {descripcion} |")
+        lineas += ["", "Si aparece un 503 al iniciar con `MODELO=real`, revisa `motivo`. "
+                   "Para la prueba local, vuelve a iniciar con `MODELO=simulado`."]
+    if (metodo, ruta) == ("POST", "/consultas"):
+        lineas += ["", "Los ejemplos usan `data/ventas_prueba.csv`. Compara el total y la cantidad "
+                   "de pedidos con E-03 y las filas procesadas y rechazadas con E-08. "
+                   "Si un período carece de ventas, el servicio devuelve HTTP 200 con "
+                   "`metricas` vacío, como en E-09.", "",
+                   "**LIM-01.** La API genera reportes de ventas y calidad del CSV. Usa palabras "
+                   "clave para seleccionar calidad y genera un reporte de ventas en los demás casos."]
     return lineas + ["", "### Ejemplos", ""]
 
 
@@ -169,6 +192,8 @@ def documento():
         "# Referencia de la API", "",
         "Documento generado por `generar_api_md.py` desde OpenAPI y respuestas reales del servicio.", "",
         f"Dirección base local: `{BASE}`. Los comandos `curl` usan sintaxis de Bash.", "",
+        "En Windows PowerShell, usa el bloque de Python de cada ejemplo con el entorno virtual activo. "
+        "Para un GET simple también puedes usar `curl.exe`.", "",
     ]
     with TestClient(app, raise_server_exceptions=False) as cliente:
         for (metodo, ruta), operacion in contrato.items():

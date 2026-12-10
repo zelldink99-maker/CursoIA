@@ -1,5 +1,13 @@
 """Peticiones que se ejecutan al generar la referencia de la API."""
 
+SALUD_CAMPOS = {
+    "estado": "`ok` cuando se puede seleccionar un modelo, `error` cuando no.",
+    "entorno": "Valor de `ENTORNO`, con `desarrollo` como valor predeterminado.",
+    "modelo": "`configurado` si hay una clave en `GEMINI_API_KEY`, o `sin clave`.",
+    "modelo_activo": "Modelo seleccionado para soporte: `simulado`, `real`, `respaldo` o `ninguno`.",
+    "motivo": "Causa de la indisponibilidad. Solo aparece en la respuesta 503.",
+}
+
 EJEMPLOS = [
     {
         "id": "E-01",
@@ -49,5 +57,19 @@ EJEMPLOS = [
         "metodo": "GET",
         "ruta": "/consultas",
         "error_global": True,
+    },
+    {
+        "id": "E-08",
+        "titulo": "Reporte de calidad del CSV de prueba",
+        "metodo": "POST",
+        "ruta": "/consultas",
+        "json": {"pregunta": "Reporte de calidad del archivo"},
+    },
+    {
+        "id": "E-09",
+        "titulo": "Ventas de un período sin datos",
+        "metodo": "POST",
+        "ruta": "/consultas",
+        "json": {"pregunta": "Ventas de 2020-01"},
     },
 ]

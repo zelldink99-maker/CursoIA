@@ -1,5 +1,6 @@
 """Pruebas del preflight local del índice RAG, sin llamadas a API."""
 
+from functools import partial
 from pathlib import Path
 import sys
 
@@ -57,6 +58,12 @@ def test_preflight_detecta_indice_vacio(tmp_path: Path) -> None:
     ]
 
 
-def test_main_imprime_estado_real_del_proyecto(capsys) -> None:
+def test_main_imprime_el_resultado_del_preflight(tmp_path, monkeypatch, capsys) -> None:
+    vectorstore = tmp_path / "vectorstore"
+    vectorstore.mkdir()
+    (vectorstore / "chroma.sqlite3").write_bytes(b"index")
+    gitignore = tmp_path / ".gitignore"
+    gitignore.write_text("vectorstore/\n", encoding="utf-8")
+    monkeypatch.setattr(preflight_rag, "preflight_check", partial(preflight_rag.preflight_check, vectorstore, gitignore))
     assert preflight_rag.main() == 0
     assert "no esta vacia" in capsys.readouterr().out
