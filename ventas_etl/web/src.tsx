@@ -342,7 +342,7 @@ function App() {
       <button disabled={busy} onClick={() => action(async () => setInsight(await api('/ai/insights','POST',activeFilters)))}>Generar resumen</button>
       {insight && <div><p>{clp(insight.ventas)} en {insight.ordenes} órdenes · {insight.periodo.map(v => v || 'N/D').join(' a ')}</p>
         {insight.explicacion && <p className="narrative">{insight.explicacion}</p>}
-        {insight.modo === 'respaldo' && <p>Resumen local disponible. OpenAI no respondió.</p>}
+        {insight.modo === 'respaldo' && <p>Resumen local disponible. Gemini no devolvió una explicación.</p>}
         {insight.categoria && <p>Categoría con más ventas · {insight.categoria.grupo} · {clp(insight.categoria.ventas)}</p>}
         <p>Variación entre los últimos meses disponibles · {insight.variacion == null ? 'N/D' : insight.variacion + '%'}</p>
         {insight.fuentes.length > 0 && <small>Ejecuciones · {insight.fuentes.join(', ')}</small>}
@@ -356,7 +356,7 @@ function App() {
       <button disabled={busy}>Consultar</button></form></section>
       {chats.map(row => <section className="card" key={row.id}><h2 className="chat-question">{row.question}</h2>
         <p className="narrative">{row.answer.mensaje}</p>
-        {row.answer.modo === 'respaldo' && <p>Respuesta local disponible. OpenAI no respondió.</p>}
+        {row.answer.modo === 'respaldo' && <p>Respuesta local disponible. Gemini no devolvió una explicación.</p>}
         {row.answer.ventas !== null && <p>{clp(row.answer.ventas)} · {row.answer.ordenes} órdenes ·
           {row.answer.desde || 'N/D'} a {row.answer.hasta || 'N/D'}</p>}
         {row.answer.desglose.length > 0 && <Table columns={['Grupo','Ventas']} rows={row.answer.desglose.map(item => [item.grupo,clp(item.ventas)])}/>}
@@ -406,7 +406,7 @@ function App() {
       </li>)}</ul></> : <p>Disponible para operadores y administradores.</p>}</section>}
     {page === '/configuracion' && <><section className="card"><h2>Preferencias de la demo</h2>
       <dl><dt>Idioma</dt><dd>Español (Chile)</dd><dt>Moneda</dt><dd>CLP sin IVA</dd>
-        <dt>Zona horaria</dt><dd>America/Santiago</dd><dt>IA</dt><dd>{aiMode === 'openai' ? 'OpenAI habilitado' :
+        <dt>Zona horaria</dt><dd>America/Santiago</dd><dt>IA</dt><dd>{aiMode === 'gemini' ? 'Gemini habilitado' :
           aiMode === 'simulado' ? 'Respuestas locales' : aiMode ? 'Estado no disponible' : 'Consultando…'}</dd></dl></section>
       {user.role === 'administrador' && <section className="card"><h2>Usuarios</h2>
         <Table columns={['Correo','Rol']} rows={users.map(row => [row.email,row.role])}/>

@@ -140,6 +140,23 @@ Invoke-RestMethod -Method Post `
   -Body '{"pregunta":"¿Cuánto tarda el envío?"}'
 ```
 
+## Referencia de la API (Bloque 45)
+
+[docs/api.md](docs/api.md) describe los endpoints públicos, sus parámetros y
+los estados HTTP. Incluye siete peticiones ejecutadas en memoria contra
+FastAPI. Desde la raíz, con el entorno virtual activo, puedes regenerar la
+referencia y verificar si coincide con el servicio:
+
+```console
+python generar_api_md.py
+python generar_api_md.py --comprobar
+python -m pytest tests/parciales/test_api_md.py -q
+```
+
+La generación usa las dependencias de `requirements.txt` y el CSV de prueba
+del repositorio. Los ejemplos funcionan sin levantar Uvicorn ni usar claves.
+Cuando agregues una operación a OpenAPI, añade su petición en `ejemplos_api.py`.
+
 ## Pruebas
 
 Desde la raíz, ejecuta toda la suite local:
