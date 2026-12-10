@@ -22,8 +22,8 @@ services:
       VENTAS_DB_HOST: db
       VENTAS_DB_PASSWORD: ${VENTAS_DB_PASSWORD:?Genere primero el archivo .env de VentasETL}
       VENTAS_DATA: /datos
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      VENTAS_OPENAI_MODEL: ${VENTAS_OPENAI_MODEL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      modeloIA: ${modeloIA:-}
     ports:
       - "127.0.0.1:${VENTAS_HTTP_PORT:-8090}:8090"
     volumes:

@@ -506,7 +506,7 @@ def insights(filters: Filters, user=Depends(actor)):
 
 @app.get(PREFIX + "/ai/status")
 def ai_status(user=Depends(actor)):
-    return {"modo": "openai" if provider_enabled() else "simulado"}
+    return {"modo": "gemini" if provider_enabled() else "simulado"}
 
 
 @app.get(PREFIX + "/chat/sessions")
