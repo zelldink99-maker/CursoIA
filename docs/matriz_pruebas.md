@@ -1,8 +1,8 @@
 # Matriz de Pruebas
 
-Fecha: 2026-12-09
-Huella de la matriz: abe855158c5b
-Escenarios: 5 de 5 cumplidos
+Fecha: 2026-12-10
+Huella de la matriz: 4fcbbd18cdce
+Escenarios: 6 de 6 cumplidos
 
 | ID | Tipo | Escenario | Peticion | Esperado | Cubre | Resultado | Hallazgo |
 |---|---|---|---|---|---|---|---|
@@ -11,3 +11,4 @@ Escenarios: 5 de 5 cumplidos
 | MP-03 | invalido | cuerpo sin el campo pregunta | `POST /consultas {}` | 422; contiene 'pregunta' | RF-01 | PASA |  |
 | MP-04 | borde | 501 caracteres, uno sobre el limite | `POST /consultas {"pregunta": "aaaaaaaaaaaaaaaaaaaaaaaaaaa...` | 422; contiene '500' | RF-01 | PASA |  |
 | MP-05 | invalido | pregunta hecha solo de espacios | `POST /consultas {"pregunta": "     "}` | 422; contiene 'entrada_invalida' | RF-01 | PASA |  |
+| MP-06 | borde | una pregunta fuera del dominio obtiene un reporte de ventas | `POST /consultas {"pregunta": "Que tiempo hace hoy?"}` | 200; contiene '"tipo_reporte":"ventas"'; fuentes ['data/ventas_prueba.csv'] | RF-01, RF-04 | PASA | limitacion: Se acepta la clasificación determinista y se documenta su alcance en la referencia. |

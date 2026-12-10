@@ -37,6 +37,17 @@ MANUAL = [
 SIN_INFORMACION = "No encuentro esa informacion en el manual."
 INSTRUCCION = "Responde usando todo el contexto. Si no alcanza, dilo."
 
+# Casos reproducibles de las limitaciones de recuperación declaradas.
+LIMITACIONES_RECUPERACION = {
+    "recuperacion_lexica": (
+        ("Como envio una reclamacion?", "Los envios tardan 5 dias habiles.", ["manual.pdf"]),
+    ),
+    "idioma_sinonimos": (
+        ("return policy", SIN_INFORMACION, []),
+        ("Cuanto tarda mi pedido?", SIN_INFORMACION, []),
+    ),
+}
+
 
 def recuperar(pregunta):
     """Devuelve los fragmentos que coinciden con la consulta."""

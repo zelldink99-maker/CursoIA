@@ -181,7 +181,8 @@ def seccion_operacion(spec, metodo, ruta, operacion):
                    "Si un período carece de ventas, el servicio devuelve HTTP 200 con "
                    "`metricas` vacío, como en E-09.", "",
                    "**LIM-01.** La API genera reportes de ventas y calidad del CSV. Usa palabras "
-                   "clave para seleccionar calidad y genera un reporte de ventas en los demás casos."]
+                   "clave para seleccionar calidad y genera un reporte de ventas en los demás casos. "
+                   "Consulta el [registro de limitaciones](limitaciones.md) para ver su origen y efecto."]
     return lineas + ["", "### Ejemplos", ""]
 
 

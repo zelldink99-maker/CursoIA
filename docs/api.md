@@ -113,7 +113,7 @@ Clasifica la pregunta y devuelve el reporte calculado con su fuente.
 
 Los ejemplos usan `data/ventas_prueba.csv`. Compara el total y la cantidad de pedidos con E-03 y las filas procesadas y rechazadas con E-08. Si un período carece de ventas, el servicio devuelve HTTP 200 con `metricas` vacío, como en E-09.
 
-**LIM-01.** La API genera reportes de ventas y calidad del CSV. Usa palabras clave para seleccionar calidad y genera un reporte de ventas en los demás casos.
+**LIM-01.** La API genera reportes de ventas y calidad del CSV. Usa palabras clave para seleccionar calidad y genera un reporte de ventas en los demás casos. Consulta el [registro de limitaciones](limitaciones.md) para ver su origen y efecto.
 
 ### Ejemplos
 

@@ -73,4 +73,26 @@ MATRIZ = [
         "esperado": {"estado": 422, "contiene": ["entrada_invalida"]},
         "cubre": ["RF-01"],
     },
+    {
+        "id": "MP-06",
+        "tipo": "borde",
+        "escenario": "una pregunta fuera del dominio obtiene un reporte de ventas",
+        "peticion": {
+            "metodo": "POST",
+            "ruta": "/consultas",
+            "json": {"pregunta": "Que tiempo hace hoy?"},
+        },
+        "esperado": {
+            "estado": 200,
+            "contiene": ['"tipo_reporte":"ventas"'],
+            "fuentes": ["data/ventas_prueba.csv"],
+        },
+        "cubre": ["RF-01", "RF-04"],
+        "hallazgo": {
+            "clasificacion": "limitacion",
+            "detalle": "LIM-01: las preguntas fuera del dominio caen en el reporte de ventas.",
+            "decision": "Se acepta la clasificación determinista y se documenta su alcance en la referencia.",
+            "verifica_comportamiento_actual": True,
+        },
+    },
 ]

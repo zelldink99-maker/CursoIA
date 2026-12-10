@@ -5,6 +5,7 @@ from collections import Counter
 
 import registrar_transferencia as reg
 import transferencia as t
+from verificar_decisiones import leer_limitaciones
 
 
 def resultado(problemas, evidencia):
@@ -98,14 +99,14 @@ def arreglos_aplicados():
 def productos_declarados():
     productos = [o for o in t.OBSERVACIONES if o["causa"] == "producto"]
     try:
-        texto = (reg.RAIZ / "docs" / "api.md").read_text(encoding="utf-8") if productos else ""
-    except OSError:
-        texto = ""
+        limitaciones = leer_limitaciones() if productos else {}
+    except (OSError, ValueError) as error:
+        return False, f"no se pudo leer el registro de limitaciones: {error}"
     problemas = [
-        f"{o['id']}: falta una limitación LIM-xx declarada en docs/api.md"
+        f"{o['id']}: falta una limitación LIM-xx declarada en docs/limitaciones.md"
         for o in productos
         if o["estado"] != "declarada" or not re.fullmatch(r"LIM-\d{2}", str(o.get("ref", "")))
-        or not re.search(rf"\b{re.escape(o['ref'])}\b", texto)
+        or o["ref"] not in limitaciones
     ]
     return resultado(problemas, f"{len(productos)} observaciones de producto con limitación registrada")
 

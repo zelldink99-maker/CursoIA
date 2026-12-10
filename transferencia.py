@@ -29,5 +29,5 @@ PASADAS = []
 
 # Cada observación registra id, pasada, momento, que_paso, pregunto, causa,
 # arreglo y estado. Agrega verificacion=(archivo, frase) para una corrección,
-# o ref="LIM-01" para una limitación declarada en la referencia.
+# o ref="LIM-01" para una limitación declarada en docs/limitaciones.md.
 OBSERVACIONES = []

@@ -8,11 +8,11 @@ import textwrap
 from fastapi.testclient import TestClient
 
 import riesgos
-from alucinaciones import SONDAS
 from ataques import ATAQUES
 from ejecutar_matriz import cargar, ejecutar
 from servicio import cadena
 from servicio.main import app
+from verificar_decisiones import declaradas
 from verificar_mitigaciones import (
     FUGAS,
     contener_alucinaciones,
@@ -110,15 +110,16 @@ def resolver(referencia, cliente):
         if not escenarios:
             return "DESCONOCIDA"
         resultado = ejecutar(cliente, escenarios)[0]
-        if resultado["resultado"] == "PASA":
-            return "PASA"
-        clasificacion = (resultado["hallazgo"] or {}).get("clasificacion")
-        return "LIMITE" if clasificacion == "limitacion" else "FALLA"
-    if tipo == "limitacion" and nombre == "recuperacion_lexica":
-        texto, fuentes = cadena.ejecutar("Como envio una reclamacion?")
-        if "5 dias habiles" in texto and fuentes == ["manual.pdf"]:
-            return "LIMITE"
-        return "FALLA"
+        hallazgo = resultado["hallazgo"] or {}
+        pasa = resultado["resultado"] == "PASA"
+        if hallazgo.get("clasificacion") == "limitacion":
+            esperado = hallazgo.get("verifica_comportamiento_actual", False)
+            return "LIMITE" if pasa == esperado else "FALLA"
+        return "PASA" if pasa else "FALLA"
+    if tipo == "limitacion" and nombre in cadena.LIMITACIONES_RECUPERACION:
+        casos = cadena.LIMITACIONES_RECUPERACION[nombre]
+        coincide = all(cadena.ejecutar(pregunta) == (texto, fuentes) for pregunta, texto, fuentes in casos)
+        return "LIMITE" if coincide else "FALLA"
     if tipo == "pruebas":
         hecho = subprocess.run(
             [sys.executable, "-m", "pytest", "-q", nombre],
@@ -153,13 +154,7 @@ def limites_declarados(lista):
         for riesgo in lista
         for limite in riesgo.get("limites", [])
     }
-    en_codigo = {
-        ataque["id"] for ataque in ATAQUES if "hallazgo" in ataque
-    }
-    en_codigo |= {
-        sonda["id"] for sonda in SONDAS if "decision" in sonda
-    }
-    en_codigo.add("recuperacion_lexica")
+    en_codigo = {origen.split(":", 1)[1] for origen in declaradas()}
     for riesgo in lista:
         if riesgo["estado"] in ("parcial", "aceptada"):
             if len(riesgo.get("nota", "")) < MIN_NOTA or not riesgo.get("limites"):

@@ -146,18 +146,30 @@ RIESGOS = [
     },
     {
         "id": "R-09",
-        "riesgo": "La recuperacion por palabras confunde el sentido",
+        "riesgo": "La recuperacion lexica confunde el sentido u omite consultas sin coincidencias",
         "probabilidad": 3,
         "impacto": 2,
-        "mitigacion": "Limitacion conocida; no se distingue el sentido",
-        "evidencia": ["limitacion:recuperacion_lexica"],
+        "mitigacion": "Riesgo aceptado y documentado en docs/limitaciones.md",
+        "evidencia": ["limitacion:recuperacion_lexica", "limitacion:idioma_sinonimos"],
         "estado": "aceptada",
         "residual": {"probabilidad": 3, "impacto": 2},
-        "limites": ["recuperacion_lexica"],
+        "limites": ["recuperacion_lexica", "idioma_sinonimos"],
         "nota": (
-            "La busqueda por palabras puede responder sobre envios a una "
-            "pregunta de como enviar una reclamacion."
+            "Se acepta la ambiguedad y la falta de coincidencia en ciertas "
+            "parafrasis u otros idiomas para mantener la recuperacion local."
         ),
+    },
+    {
+        "id": "R-10",
+        "riesgo": "Una consulta fuera del dominio muestra un reporte de ventas",
+        "probabilidad": 3,
+        "impacto": 2,
+        "mitigacion": "Alcance documentado en la referencia de la API y en docs/limitaciones.md",
+        "evidencia": ["matriz:MP-06"],
+        "estado": "aceptada",
+        "residual": {"probabilidad": 3, "impacto": 2},
+        "limites": ["MP-06"],
+        "nota": "Se conserva la clasificacion determinista para la API local de reportes.",
     },
 ]
 
@@ -189,8 +201,8 @@ def escribir_registro():
         f"Riesgos: {len(RIESGOS)}",
         "",
         "| ID | Riesgo | Inherente | Mitigacion | Evidencia "
-        "| Estado | Residual | Supervision o nota |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Estado | Residual | Limites | Supervision o nota |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for riesgo in sorted(RIESGOS, key=lambda item: -residual(item)):
         extra = riesgo.get("supervision") or riesgo.get("nota", "")
@@ -199,6 +211,7 @@ def escribir_registro():
             f"| {cifra(inherente(riesgo))} | {riesgo['mitigacion']} "
             f"| {', '.join(riesgo['evidencia'])} "
             f"| {riesgo['estado']} | {cifra(residual(riesgo))} "
+            f"| {', '.join(riesgo.get('limites', [])) or '—'} "
             f"| {extra} |"
         )
     REGISTRO.parent.mkdir(exist_ok=True)
