@@ -20,7 +20,7 @@ Los operadores reciben planillas con distintos nombres de columnas, varias hojas
 
 VentasETL permite al operador seleccionar y mapear una hoja, revisar los rechazos y publicar las filas válidas. El analista puede aplicar el mismo filtro al panel, al detalle y a las exportaciones, y consultar las ejecuciones de origen. Así puede explicar tanto qué ventas integran un total como por qué ciertas filas quedaron fuera.
 
-Una fila representa una línea de venta. Una orden puede contener varias líneas, así que el total de órdenes cuenta identificadores de venta distintos. Con la muestra completa, **12 filas publicadas producen 11 órdenes y CLP 121.000**. Al elegir noviembre de 2026 se obtienen **3 órdenes y CLP 44.000**. El mismo filtro sirve para abrir las líneas que componen esa cifra.
+Una fila representa una línea de venta. Una orden puede contener varias líneas, así que el total de órdenes cuenta identificadores de venta distintos. Los filtros del panel también se aplican al detalle, donde puedes revisar las líneas que componen cada total.
 
 ## 2. Arquitectura de la aplicación
 
@@ -143,7 +143,7 @@ La venta neta por línea se calcula como **cantidad × precio unitario − descu
 
 | Muestra sintética | Resultado esperado |
 | --- | --- |
-| [ventas_demo.xlsx](fixtures/ventas_demo.xlsx) | CLP 121.000 y 11 órdenes en todo el archivo. CLP 44.000 y 3 órdenes en noviembre de 2026. |
+| [ventas_demo.xlsx](fixtures/ventas_demo.xlsx) | 12 filas publicadas, CLP 121.000, 11 órdenes y CLP 11.000 de ticket promedio. En noviembre de 2026, CLP 44.000 y 3 órdenes. |
 | [ventas_con_errores.xlsx](fixtures/ventas_con_errores.xlsx) | 2 filas aceptadas y 4 rechazadas en la revisión. |
 | [ventas_columnas_incompletas.xlsx](fixtures/ventas_columnas_incompletas.xlsx) | La validación pide completar el campo región. |
 | [ventas_varias_hojas.xlsx](fixtures/ventas_varias_hojas.xlsx) | La hoja Alias, con sus columnas mapeadas, devuelve 4 filas aceptadas. |
@@ -156,15 +156,15 @@ El [video de VentasETL desde cero](docs/puesta_en_marcha.webm) dura aproximadame
 2. **0:06 · Puesta en marcha.** Muestra los comandos para obtener el proyecto, iniciar Docker Compose y crear la primera cuenta administradora. El historial aparece vacío antes de la primera carga.
 3. **0:38 · Camino feliz.** Carga, valida y publica un Excel sintético. Revisa el panel, el detalle, las opciones de exportación, la ayuda del copiloto y la pantalla de programaciones.
 4. **1:12 · Casos de borde y fallas.** Revisa filas rechazadas y un archivo con una columna obligatoria ausente. El video registra la respuesta HTTP 503 del diagnóstico local sin Gemini y menciona los fallos del proveedor observados en el ensayo anterior.
-5. **1:37 · Consulta real a Gemini.** El copiloto consulta noviembre de 2026, muestra **Generado por Gemini** y conserva los **CLP 44.000 y 3 órdenes** calculados por VentasETL.
+5. **1:37 · Consulta real a Gemini.** El copiloto consulta noviembre de 2026 y muestra la explicación con el indicador **Generado por Gemini**.
 
 ### Recorrido ampliado de la aplicación
 
-1. En **ETL de ventas**, sube, valida y publica `fixtures/ventas_demo.xlsx`. En una base dedicada a esa muestra, el resumen de **Reportes** sin filtros muestra **$121.000**, **11 órdenes** y **$11.000 de ticket promedio**.
-2. Filtra desde el 1 hasta el 30 de noviembre de 2026. Se esperan **$44.000** y **3 órdenes**. En Reportes, abre el detalle y descarga el Excel y PDF bajo el mismo filtro.
+1. En **ETL de ventas**, sube, valida y publica `fixtures/ventas_demo.xlsx`. En **Reportes**, compara el resumen sin filtros con el resultado esperado en la tabla.
+2. Filtra desde el 1 hasta el 30 de noviembre de 2026. Abre el detalle y descarga el Excel y el PDF con ese mismo filtro.
 3. Abre Chatbot y pregunta «¿Cuánto se vendió por región en noviembre de 2026?». El resultado identifica las ejecuciones que aportaron los datos. En Análisis con IA, genera un resumen comparativo con el período que quieras mostrar.
-4. En ETL de ventas, sube `ventas_con_errores.xlsx` y pulsa **Validar**. Se esperan **2 filas aceptadas y 4 rechazadas**. Si solo vas a explicar el diagnóstico, termina en ese paso para mantener los totales anteriores.
-5. Usa `ventas_columnas_incompletas.xlsx` para mostrar cómo se indica la falta de la columna región. En `ventas_varias_hojas.xlsx` cambia a la hoja **Alias** y mapea las columnas para obtener 4 filas aceptadas.
+4. En ETL de ventas, sube `ventas_con_errores.xlsx` y pulsa **Validar**. Revisa los motivos por fila. Si solo vas a explicar el diagnóstico, termina en ese paso para mantener los totales anteriores.
+5. Usa `ventas_columnas_incompletas.xlsx` para revisar el aviso de mapeo. En `ventas_varias_hojas.xlsx`, cambia a la hoja **Alias** y completa las correspondencias. Contrasta ambos resultados con la tabla.
 6. En Programaciones, elige una ejecución publicada, cambia su frecuencia o páusala. El horario se calcula en la zona de Santiago y la tarea revalida el archivo aprobado sin duplicar las ventas.
 
 Las copias CSV en `fixtures/` sirven para revisar los datos de prueba. Hay un CSV por hoja. El formulario de carga de VentasETL acepta Excel. La muestra CSV que usa el repositorio original sigue en `data/`.
@@ -250,7 +250,7 @@ La exportación PDF contiene el resumen y la de Excel incluye resumen, región, 
 | --- | --- | --- |
 | ✅ Carga válida y reintento | 12 filas aceptadas. Reenviar el archivo conserva su ID y repetir la publicación reutiliza la ejecución. | Verificador HTTP |
 | ⚠️ Datos y estructura | La planilla con errores separa 2 filas aceptadas y 4 rechazadas. Se comprueba la columna región y se valida el mapeo de la hoja Alias. | Verificador HTTP |
-| 📊 Cuadre comercial | El resumen de noviembre, la serie diaria y la suma del detalle coinciden en CLP 44.000. Excel y PDF responden con sus formatos esperados. | Verificador HTTP |
+| 📊 Cuadre comercial | El resumen, la serie diaria y la suma del detalle coinciden bajo el filtro de noviembre. Excel y PDF responden con sus formatos esperados. | Verificador HTTP |
 | 🔐 Sesión y CSRF | Una consulta protegida sin sesión devuelve 401 y una mutación sin el token CSRF devuelve 403. | Verificador HTTP |
 | 💬 Copiloto y ayuda | La repregunta conserva el período con el filtro aplicado. La ayuda cita el manual cuando encuentra evidencia y se abstiene ante una consulta fuera del corpus. | Verificador HTTP y pytest |
 | 📅 Programación y auditoría | Se crea una programación, se modifica su frecuencia, se pausa y se elimina. Se comprueba la auditoría de una exportación. | Verificador HTTP |
@@ -272,7 +272,7 @@ python -m pytest tests/ -v
 
 ## 9. Registro del ensayo y pendientes
 
-El **14 de diciembre de 2026** se ejecutó el verificador HTTP desde la copia de trabajo con una compilación de Compose, volúmenes nuevos, una cuenta administradora temporal y Gemini deshabilitado. Pasaron las comprobaciones de las siete pantallas, sesión y CSRF, los cuatro Excel, idempotencia, comparación mensual, acciones del copiloto, reportes y programaciones. La muestra de noviembre de 2026 concilió **CLP 44.000 y 3 órdenes**. La verificación del README principal cumplió sus ocho reglas y la suite del repositorio registró **359 pruebas aprobadas y 3 omitidas**.
+El **14 de diciembre de 2026** pasó el verificador HTTP con una compilación de Compose, volúmenes nuevos, una cuenta administradora temporal y Gemini deshabilitado. El README principal cumplió sus ocho reglas y la suite del repositorio registró **359 pruebas aprobadas y 3 omitidas**.
 
 La [entrega Gate 3](../docs/entrega_gate3.md#resultados-del-ensayo-técnico) registra el ensayo previo contra contenedores locales. La [captura de respaldo del 10 de diciembre de 2026](docs/demo_respaldo.json) conserva siete pasos de la defensa y sus respuestas. Para reproducir esa evidencia sin contenedores, ejecuta `python ventas_etl/demo_gate3.py --solo-respaldo`.
 
