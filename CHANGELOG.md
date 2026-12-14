@@ -6,6 +6,7 @@ Responsable de los cambios: **Igor Inostroza**.
 
 ## 2026-12-14
 
+- Se reordenaron los bloques del README principal según la secuencia del curso y se mantuvieron los enlaces a sus secciones.
 - Se sincronizaron el README de VentasETL y su plantilla de entorno, se documentó el puerto configurable y se excluyeron los archivos de carga local de Git y Docker.
 - Se retiraron los scripts Python de la raíz y se agruparon en `scripts/qa/`, `scripts/documentacion/` y `scripts/entrega/`. Se actualizaron sus importaciones, comandos, enlaces y verificaciones.
 - Se integró la entrega de VentasETL con su ficha de arquitectura, manual, evidencias de defensa y verificador HTTP de punta a punta.

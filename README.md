@@ -175,32 +175,6 @@ Invoke-RestMethod -Method Post `
   -Body '{"pregunta":"¿Cuánto tarda el envío?"}'
 ```
 
-## Referencia de la API (Bloque 45)
-
-[docs/api.md](docs/api.md) describe los endpoints públicos, sus parámetros y
-los estados HTTP. Incluye nueve peticiones ejecutadas en memoria contra
-FastAPI. Desde la raíz, con el entorno virtual activo, puedes regenerar la
-referencia y verificar si coincide con el servicio:
-
-```console
-python -m scripts.documentacion.generar_api_md
-python -m scripts.documentacion.generar_api_md --comprobar
-python -m pytest tests/parciales/test_api_md.py -q
-```
-
-La generación usa las dependencias de `requirements.txt` y el CSV de prueba
-del repositorio. Los ejemplos funcionan sin levantar Uvicorn ni usar claves.
-Cuando agregues una operación a OpenAPI, añade su petición en `scripts/documentacion/ejemplos_api.py`.
-
-La [prueba cruzada de transferencia](docs/prueba_transferencia.md) contiene el
-protocolo para un compañero y el registro de las pasadas. Guarda los tiempos y
-observaciones reales en `scripts/documentacion/transferencia.py`, luego regenera y verifica el registro:
-
-```console
-python -m scripts.documentacion.registrar_transferencia --escribir
-python -m scripts.documentacion.verificar_transferencia
-```
-
 ## Pruebas
 
 Desde la raíz, ejecuta toda la suite local:
@@ -247,49 +221,6 @@ python -m scripts.qa.verificar_riesgos
 python -m scripts.documentacion.verificar_decisiones
 ```
 
-## Diario de fricción
-
-La auditoría inicial de este README y sus fuentes está en
-[docs/diario_de_friccion.md](docs/diario_de_friccion.md). Para contar las filas
-y comprobar que el README conserva las secciones que esas fricciones pedían:
-
-```console
-python -m scripts.documentacion.contar_friccion
-python -m scripts.documentacion.contar_friccion --readme README.md
-```
-
-## Verificación del README y prueba en frío
-
-El verificador cruza el README con las variables, rutas, comandos, puertos,
-secretos y versión de Python reales del proyecto. También ejecuta la suite de
-pruebas local:
-
-```console
-python -m scripts.documentacion.verificar_readme
-```
-
-Para comprobar las funciones del verificador y las diez secciones del diario:
-
-```console
-python -m pytest tests/parciales/test_readme.py -q
-```
-
-La prueba en frío clona la última versión guardada en Git, crea un entorno
-virtual, sigue los comandos del README, corre las pruebas y verifica la API.
-Guarda primero en un commit el README y los archivos nuevos; un clon no incluye
-cambios sin commit. Antes de ejecutarla, asegúrate también de que el puerto 8000
-esté libre:
-
-```console
-python -m scripts.entrega.probar_en_frio
-```
-
-La actividad completa y sus casos de fallo están documentados en el propio
-verificador y en la prueba en frío; ambos terminan con código distinto de cero
-si encuentran una discrepancia.
-Para la metodología, los fallos esperados y el autochequeo, consulta
-[docs/bloque-44-readme-tecnico.md](docs/bloque-44-readme-tecnico.md).
-
 ## Estructura del proyecto
 
 | Carpeta | Contenido |
@@ -305,44 +236,6 @@ Para la metodología, los fallos esperados y el autochequeo, consulta
 | `scripts/qa/` | Escenarios, matrices, riesgos y verificadores de ejecución |
 | `scripts/documentacion/` | Generación de la referencia API, validación del README y transferencia |
 | `scripts/entrega/` | Instalación en frío, comprobación del guion y empaquetado Gate 3 |
-
-## Matriz de Pruebas
-
-La matriz propia del proyecto está en `scripts/qa/matriz_pruebas.py`. Contiene escenarios
-válidos, inválidos y de borde que protegen los requisitos imprescindibles
-de la ficha.
-
-```console
-python -m scripts.qa.ejecutar_matriz --escribir
-python -m scripts.qa.verificar_matriz
-python -m pytest tests/parciales/test_matriz.py -q
-```
-
-## Detección de alucinaciones y defensas del soporte
-
-El flujo de soporte (`/soporte/consultas`) valida la respuesta contra los
-fragmentos recuperados, filtra patrones conocidos de inyección, elimina
-instrucciones internas y credenciales con formato reconocido, y evita registrar
-el texto de las preguntas. Estas reglas son heurísticas: no detectan por sí
-solas afirmaciones agregadas ni números escritos con palabras.
-
-Ejecuta los detectores, sus sondas, la batería local de ataques y la matriz
-verificable de riesgos desde la raíz:
-
-```powershell
-python -m pytest tests/parciales/test_fundamentacion.py tests/parciales/test_seguridad.py -q
-python -m scripts.qa.registrar_alucinaciones --escribir
-python -m scripts.qa.verificar_mitigaciones
-python -m scripts.qa.verificar_mitigaciones --solo-salida
-python -m scripts.qa.riesgos --escribir
-python -m scripts.qa.verificar_riesgos
-```
-
-Los ataques se prueban únicamente en memoria con modelos de prueba; no apuntes
-estas pruebas a servicios reales. El registro de riesgos del Bloque 43 se
-guarda en `docs/matriz_riesgos_bloque43.md` para conservar la matriz previa del
-proyecto.
-
 
 ## Fundamentos de Gemini
 
@@ -470,6 +363,19 @@ El verificador general local también ejecuta comprobaciones simuladas:
 ```console
 python src/GATE_2/revision_gate_2.py --omitir-api
 ```
+
+## Decisión de arquitectura
+
+Se puede consultar la explicación completa de la decisión de modelo, costes y
+arquitectura en [docs/decision-arquitectura.md](docs/decision-arquitectura.md).
+
+## Banco de prompts
+
+El banco de prompts en `prompts/banco.py` prueba respuestas estructuradas en JSON
+y guarda un resumen de resultados en `prompts/registro_resultados.json`.
+
+Esto permite evaluar si el modelo devuelve exactamente los campos esperados y si
+la respuesta es consistente entre varios intentos.
 
 ## Pipeline de texto y evaluación de salidas
 
@@ -890,6 +796,105 @@ ejecuta por el nombre del paquete. No requiere Gemini ni genera archivos.
 La entrega detallada y el significado de cada salida están en
 [docs/bloque-32-supervision-matriz.md](docs/bloque-32-supervision-matriz.md).
 
+## Gate 2: autochequeo integrado y rúbrica
+
+El autochequeo de Gate 2 conecta el indexador Chroma, el servicio de
+recuperación/citación, el registro de trazas y el grafo real de LangGraph. Las
+cuatro pruebas usan embeddings y generación simulados, un índice temporal y no
+requieren red ni credenciales:
+
+```console
+python -m pytest tests/test_gate2.py -v
+```
+
+Con `-v`, pytest imprime el nombre de cada prueba. En esta versión son
+`test_1_pipeline_indexa_recupera_y_responde_sin_excepciones`,
+`test_2_respuesta_cita_una_fuente_recuperada`,
+`test_3_registro_no_persiste_consulta_ni_pii` y
+`test_4_supervision_pausa_y_reanuda_con_decision_humana`. El encabezado de
+sesión, los datos de plataforma y el tiempo total dependen de la versión de
+pytest, sus plugins y el equipo; por eso una salida de ejemplo puede no
+coincidir carácter por carácter con la consola.
+
+La respuesta usa citas numeradas (`[1]`) y el mapa `fuentes` asocia cada número
+con el archivo recuperado. El registro JSONL contiene solo la longitud de la
+pregunta, conteos, tiempos, tokens, costo estimado y `trace_id`; no persiste la
+pregunta, la respuesta ni el contenido de documentos. Para comprobar la
+integración con Gemini real, ejecuta una consulta individual:
+
+```console
+python -m src.GATE_2.registro_rag --pregunta "¿Qué errores reintenta el cliente?" --k 3
+```
+
+Esta llamada usa Gemini para el embedding y la generación, puede consumir cuota
+y agrega un registro local. Si no hay clave válida, deja la comprobación real
+como pendiente; no reemplaces tokens o costos ausentes con valores simulados.
+
+La función `src/GATE_2/rubrica_gate2.py` valida los seis puntajes, calcula el promedio
+ponderado y fuerza los cuatro criterios no compensables:
+
+```console
+python -m src.GATE_2.rubrica_gate2
+```
+
+Antes de entregar, sigue el [checklist verificable del Gate 2](docs/checklist_gate2.md).
+Incluye el estado de las pruebas locales, las evidencias del corpus propio y
+las comprobaciones que requieren la clave de API o una entrega Git.
+
+## Verificaciones y revisión de GATE_2
+
+Hay dos verificaciones distintas; una no sustituye a la otra.
+
+### Autochequeo de los cuatro criterios no compensables
+
+Ejecuta desde la raíz:
+
+```console
+python -m pytest tests/test_gate2.py -v
+```
+
+Estas cuatro pruebas locales comprueban el pipeline de punta a punta con
+servicios simulados, las citas, que el registro no persista la consulta ni el
+correo de prueba, y que la supervisión humana pause y reanude el grafo. No
+requieren Gemini ni validan por sí solas todas las dimensiones de la entrega.
+La salida muestra los nombres actuales de las pruebas; el encabezado y la
+duración dependen del entorno. Consulta la sección
+[Gate 2: autochequeo integrado y rúbrica](#gate-2-autochequeo-integrado-y-rúbrica)
+para los detalles.
+
+### Verificador general del repositorio
+
+`revision_gate_2.py` es un verificador más amplio de módulos y actividades del
+proyecto. **No es el autochequeo de los cuatro criterios ni un resultado de
+aprobación del Gate 2.** Desde la raíz, ejecútalo con:
+
+```console
+python src/GATE_2/revision_gate_2.py
+```
+
+Este verificador describe los módulos y el banco de prompts, valida sintaxis,
+dependencias, imports y credenciales, y ejecuta comprobaciones locales
+simuladas de otros componentes. Algunas actividades históricas requieren
+resultados, revisión manual o hallazgos documentados; por eso puede terminar
+con estado distinto de cero aunque `tests/test_gate2.py` pase.
+
+Para omitir las comprobaciones que llaman a la API:
+
+```console
+python src/GATE_2/revision_gate_2.py --omitir-api
+```
+
+`--omitir-api` evita las llamadas reales; no completa resultados faltantes ni
+la revisión manual de esas actividades. En la verificación del 23 de noviembre
+de 2026, el autochequeo de los cuatro criterios pasó, pero este verificador
+general devolvió código 1 por resultados y revisiones manuales pendientes de
+una actividad anterior. El estado vigente, las evidencias de Gate 2 y los
+pendientes de latencia y entrega están en el
+[checklist verificable del Gate 2](docs/checklist_gate2.md).
+
+Si se cancela la carga o ejecución con Ctrl+C, el verificador informa la
+cancelación y termina sin mostrar el traceback de Python.
+
 ## Bloques 33 y 34 — Ficha de diseño funcional
 
 El proyecto propio está documentado en
@@ -1024,118 +1029,6 @@ Para la actividad práctica, ejecuta `python -m scripts.verificar_dockerfile`
 antes de construir y `python -m scripts.verificar_imagen asistente-post-etl:1.0`
 después. La [guía de la actividad](docs/bloque-37-actividad-docker.md) detalla
 los criterios, el flujo de trabajo y la solución de problemas.
-
-## Gate 2: autochequeo integrado y rúbrica
-
-El autochequeo de Gate 2 conecta el indexador Chroma, el servicio de
-recuperación/citación, el registro de trazas y el grafo real de LangGraph. Las
-cuatro pruebas usan embeddings y generación simulados, un índice temporal y no
-requieren red ni credenciales:
-
-```console
-python -m pytest tests/test_gate2.py -v
-```
-
-Con `-v`, pytest imprime el nombre de cada prueba. En esta versión son
-`test_1_pipeline_indexa_recupera_y_responde_sin_excepciones`,
-`test_2_respuesta_cita_una_fuente_recuperada`,
-`test_3_registro_no_persiste_consulta_ni_pii` y
-`test_4_supervision_pausa_y_reanuda_con_decision_humana`. El encabezado de
-sesión, los datos de plataforma y el tiempo total dependen de la versión de
-pytest, sus plugins y el equipo; por eso una salida de ejemplo puede no
-coincidir carácter por carácter con la consola.
-
-La respuesta usa citas numeradas (`[1]`) y el mapa `fuentes` asocia cada número
-con el archivo recuperado. El registro JSONL contiene solo la longitud de la
-pregunta, conteos, tiempos, tokens, costo estimado y `trace_id`; no persiste la
-pregunta, la respuesta ni el contenido de documentos. Para comprobar la
-integración con Gemini real, ejecuta una consulta individual:
-
-```console
-python -m src.GATE_2.registro_rag --pregunta "¿Qué errores reintenta el cliente?" --k 3
-```
-
-Esta llamada usa Gemini para el embedding y la generación, puede consumir cuota
-y agrega un registro local. Si no hay clave válida, deja la comprobación real
-como pendiente; no reemplaces tokens o costos ausentes con valores simulados.
-
-La función `src/GATE_2/rubrica_gate2.py` valida los seis puntajes, calcula el promedio
-ponderado y fuerza los cuatro criterios no compensables:
-
-```console
-python -m src.GATE_2.rubrica_gate2
-```
-
-Antes de entregar, sigue el [checklist verificable del Gate 2](docs/checklist_gate2.md).
-Incluye el estado de las pruebas locales, las evidencias del corpus propio y
-las comprobaciones que requieren la clave de API o una entrega Git.
-
-## Verificaciones y revisión de GATE_2
-
-Hay dos verificaciones distintas; una no sustituye a la otra.
-
-### Autochequeo de los cuatro criterios no compensables
-
-Ejecuta desde la raíz:
-
-```console
-python -m pytest tests/test_gate2.py -v
-```
-
-Estas cuatro pruebas locales comprueban el pipeline de punta a punta con
-servicios simulados, las citas, que el registro no persista la consulta ni el
-correo de prueba, y que la supervisión humana pause y reanude el grafo. No
-requieren Gemini ni validan por sí solas todas las dimensiones de la entrega.
-La salida muestra los nombres actuales de las pruebas; el encabezado y la
-duración dependen del entorno. Consulta la sección
-[Gate 2: autochequeo integrado y rúbrica](#gate-2-autochequeo-integrado-y-rúbrica)
-para los detalles.
-
-### Verificador general del repositorio
-
-`revision_gate_2.py` es un verificador más amplio de módulos y actividades del
-proyecto. **No es el autochequeo de los cuatro criterios ni un resultado de
-aprobación del Gate 2.** Desde la raíz, ejecútalo con:
-
-```console
-python src/GATE_2/revision_gate_2.py
-```
-
-Este verificador describe los módulos y el banco de prompts, valida sintaxis,
-dependencias, imports y credenciales, y ejecuta comprobaciones locales
-simuladas de otros componentes. Algunas actividades históricas requieren
-resultados, revisión manual o hallazgos documentados; por eso puede terminar
-con estado distinto de cero aunque `tests/test_gate2.py` pase.
-
-Para omitir las comprobaciones que llaman a la API:
-
-```console
-python src/GATE_2/revision_gate_2.py --omitir-api
-```
-
-`--omitir-api` evita las llamadas reales; no completa resultados faltantes ni
-la revisión manual de esas actividades. En la verificación del 23 de noviembre
-de 2026, el autochequeo de los cuatro criterios pasó, pero este verificador
-general devolvió código 1 por resultados y revisiones manuales pendientes de
-una actividad anterior. El estado vigente, las evidencias de Gate 2 y los
-pendientes de latencia y entrega están en el
-[checklist verificable del Gate 2](docs/checklist_gate2.md).
-
-Si se cancela la carga o ejecución con Ctrl+C, el verificador informa la
-cancelación y termina sin mostrar el traceback de Python.
-
-## Decisión de arquitectura
-
-Se puede consultar la explicación completa de la decisión de modelo, costes y
-arquitectura en [docs/decision-arquitectura.md](docs/decision-arquitectura.md).
-
-## Banco de prompts
-
-El banco de prompts en `prompts/banco.py` prueba respuestas estructuradas en JSON
-y guarda un resumen de resultados en `prompts/registro_resultados.json`.
-
-Esto permite evaluar si el modelo devuelve exactamente los campos esperados y si
-la respuesta es consistente entre varios intentos.
 
 ## Bloque 38 — Configuración y secretos en Docker
 
@@ -1433,6 +1326,119 @@ python -m scripts.qa.ejecutar_escenarios --dos-veces
 python -m scripts.qa.verificar_ejecucion
 python -m scripts.qa.registrar_ejecucion
 python -m scripts.qa.verificar_registro
+```
+
+## Matriz de Pruebas
+
+Actividad del **Bloque 42**.
+
+La matriz propia del proyecto está en `scripts/qa/matriz_pruebas.py`. Contiene escenarios
+válidos, inválidos y de borde que protegen los requisitos imprescindibles
+de la ficha.
+
+```console
+python -m scripts.qa.ejecutar_matriz --escribir
+python -m scripts.qa.verificar_matriz
+python -m pytest tests/parciales/test_matriz.py -q
+```
+
+## Detección de alucinaciones y defensas del soporte
+
+Actividad del **Bloque 43**.
+
+El flujo de soporte (`/soporte/consultas`) valida la respuesta contra los
+fragmentos recuperados, filtra patrones conocidos de inyección, elimina
+instrucciones internas y credenciales con formato reconocido, y evita registrar
+el texto de las preguntas. Estas reglas son heurísticas: no detectan por sí
+solas afirmaciones agregadas ni números escritos con palabras.
+
+Ejecuta los detectores, sus sondas, la batería local de ataques y la matriz
+verificable de riesgos desde la raíz:
+
+```powershell
+python -m pytest tests/parciales/test_fundamentacion.py tests/parciales/test_seguridad.py -q
+python -m scripts.qa.registrar_alucinaciones --escribir
+python -m scripts.qa.verificar_mitigaciones
+python -m scripts.qa.verificar_mitigaciones --solo-salida
+python -m scripts.qa.riesgos --escribir
+python -m scripts.qa.verificar_riesgos
+```
+
+Los ataques se prueban únicamente en memoria con modelos de prueba; no apuntes
+estas pruebas a servicios reales. El registro de riesgos del Bloque 43 se
+guarda en `docs/matriz_riesgos_bloque43.md` para conservar la matriz previa del
+proyecto.
+
+
+## Diario de fricción
+
+Actividad del **Bloque 44**.
+
+La auditoría inicial de este README y sus fuentes está en
+[docs/diario_de_friccion.md](docs/diario_de_friccion.md). Para contar las filas
+y comprobar que el README conserva las secciones que esas fricciones pedían:
+
+```console
+python -m scripts.documentacion.contar_friccion
+python -m scripts.documentacion.contar_friccion --readme README.md
+```
+
+## Verificación del README y prueba en frío
+
+El verificador cruza el README con las variables, rutas, comandos, puertos,
+secretos y versión de Python reales del proyecto. También ejecuta la suite de
+pruebas local:
+
+```console
+python -m scripts.documentacion.verificar_readme
+```
+
+Para comprobar las funciones del verificador y las diez secciones del diario:
+
+```console
+python -m pytest tests/parciales/test_readme.py -q
+```
+
+La prueba en frío clona la última versión guardada en Git, crea un entorno
+virtual, sigue los comandos del README, corre las pruebas y verifica la API.
+Guarda primero en un commit el README y los archivos nuevos; un clon no incluye
+cambios sin commit. Antes de ejecutarla, asegúrate también de que el puerto 8000
+esté libre:
+
+```console
+python -m scripts.entrega.probar_en_frio
+```
+
+La actividad completa y sus casos de fallo están documentados en el propio
+verificador y en la prueba en frío; ambos terminan con código distinto de cero
+si encuentran una discrepancia.
+Para la metodología, los fallos esperados y el autochequeo, consulta
+[docs/bloque-44-readme-tecnico.md](docs/bloque-44-readme-tecnico.md).
+
+## Referencia de la API (Bloque 45)
+
+[docs/api.md](docs/api.md) describe los endpoints públicos, sus parámetros y
+los estados HTTP. Incluye nueve peticiones ejecutadas en memoria contra
+FastAPI. Desde la raíz, con el entorno virtual activo, puedes regenerar la
+referencia y verificar si coincide con el servicio:
+
+```console
+python -m scripts.documentacion.generar_api_md
+python -m scripts.documentacion.generar_api_md --comprobar
+python -m pytest tests/parciales/test_api_md.py -q
+```
+
+La generación usa las dependencias de `requirements.txt` y el CSV de prueba
+del repositorio. Los ejemplos funcionan sin levantar Uvicorn ni usar claves.
+Cuando agregues una operación a OpenAPI, añade su petición en `scripts/documentacion/ejemplos_api.py`.
+
+La [prueba cruzada de transferencia](docs/prueba_transferencia.md) contiene el
+protocolo para un compañero y el registro de las pasadas. Guarda los tiempos y
+observaciones reales en `scripts/documentacion/transferencia.py`, luego regenera y verifica el registro:
+
+```console
+python -m scripts.documentacion.registrar_transferencia --escribir
+python -m scripts.documentacion.verificar_transferencia
 ```
 
 ## Siguientes pasos
