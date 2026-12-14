@@ -6,6 +6,7 @@ Responsable de los cambios: **Igor Inostroza**.
 
 ## 2026-12-14
 
+- Se añadió al video una consulta real a `gemini-3.5-flash` desde el copiloto, con el indicador de origen y las métricas de la muestra sintética.
 - Se reordenaron los bloques del README principal según la secuencia del curso y se mantuvieron los enlaces a sus secciones.
 - Se sincronizaron el README de VentasETL y su plantilla de entorno, se documentó el puerto configurable y se excluyeron los archivos de carga local de Git y Docker.
 - Se retiraron los scripts Python de la raíz y se agruparon en `scripts/qa/`, `scripts/documentacion/` y `scripts/entrega/`. Se actualizaron sus importaciones, comandos, enlaces y verificaciones.
