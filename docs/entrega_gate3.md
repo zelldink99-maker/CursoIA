@@ -5,7 +5,7 @@ Puntos de entrada para el jurado. [Aplicación y arranque](../ventas_etl/README.
 | Criterio de la rúbrica | Peso | Evidencia verificable |
 |---|---:|---|
 | Funcionamiento de punta a punta | 25 | [Verificador HTTP de VentasETL](../ventas_etl/verificar_demo.py), cuatro Excel de prueba, conciliación, idempotencia, exportaciones y programación. |
-| IA, orquestación y RAG | 15 | [Proveedor Gemini](../ventas_etl/generative.py), [retrieval y citas](../ventas_etl/ayuda.py), [manual](../ventas_etl/docs/manual_operacion.md) y [código Gate 2](../src/GATE_2). La demo confirma el enrutamiento y la abstención. |
+| IA, orquestación y RAG | 15 | [Proveedor Gemini](../ventas_etl/generative.py), [recuperación y citas](../ventas_etl/ayuda.py), [manual](../ventas_etl/docs/manual_operacion.md) y [código Gate 2](../src/GATE_2). El video muestra la ayuda documental y una consulta real en modo Gemini. |
 | Backend con FastAPI y Docker | 15 | [API](../ventas_etl/app.py), [Compose](../ventas_etl/compose.yaml), [Dockerfile](../ventas_etl/Dockerfile) y [migraciones](../ventas_etl/migrations). |
 | Problema, requerimientos y arquitectura | 10 | [Ficha funcional y diagrama ETL](../ventas_etl/docs/arquitectura_gate3.md), [decisiones](decisiones.md) y [ficha funcional de bloques anteriores](ficha_diseno_funcional.md). |
 | QA y pruebas | 10 | [Matriz de pruebas](matriz_pruebas.md), [pruebas automatizadas](../tests), [pruebas de ayuda](../tests/test_ventas_etl_ayuda.py) y [pruebas del guion](../tests/parciales/test_guion.py). |
@@ -28,6 +28,7 @@ Para la máxima calificación quedan por confirmar la defensa en vivo o su equiv
 
 ## Resultados del ensayo técnico
 
+- El video actualizado registra una respuesta exitosa de `gemini-3.5-flash` en el copiloto sobre los datos sintéticos de noviembre de 2026. La interfaz conserva los CLP 44.000 y las 3 órdenes calculadas localmente y muestra el indicador **Generado por Gemini**.
 - El 14 de diciembre de 2026 se extrajo el ZIP de entrega y se inició desde esa copia con configuración generada, base vacía y Gemini deshabilitado. Pasó el verificador HTTP con los cuatro Excel. El escaneo de secretos de los archivos e imagen pasó sus cinco controles.
 - Ese mismo día, la composición del servicio CSV pasó sus 14 escenarios de extremo a extremo y los 10 controles de API. El registro se regeneró con 359 pruebas aprobadas y 3 omitidas. La regla de vigencia del registro sigue pendiente porque el ensayo se ejecutó desde una copia de trabajo con cambios sin confirmar. El verificador de despliegue pasó 6 de 7 reglas y la revisión cruzada sigue pendiente.
 - La suite reúne 359 pruebas aprobadas y 3 omitidas. El medidor aprueba sus ocho reglas.

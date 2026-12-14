@@ -150,12 +150,13 @@ La venta neta por línea se calcula como **cantidad × precio unitario − descu
 
 ### Video de puesta en marcha y pruebas funcionales
 
-El [video de VentasETL desde cero](docs/puesta_en_marcha.webm) dura aproximadamente 1 min 37 s y recorre una instalación aislada con la base recién creada. Usa capturas de la aplicación en ejecución y explicaciones escritas en español.
+El [video de VentasETL desde cero](docs/puesta_en_marcha.webm) dura aproximadamente 1 min 53 s. Empieza en una instalación aislada con la base recién creada y termina con una consulta real a Gemini en la instancia local configurada. Usa capturas de la aplicación en ejecución y explicaciones escritas en español.
 
 1. **0:00 · Introducción.** Presenta el problema de las planillas de ventas y el objetivo del ETL.
 2. **0:06 · Puesta en marcha.** Muestra los comandos para obtener el proyecto, iniciar Docker Compose y crear la primera cuenta administradora. El historial aparece vacío antes de la primera carga.
 3. **0:38 · Camino feliz.** Carga, valida y publica un Excel sintético. Revisa el panel, el detalle, las opciones de exportación, la ayuda del copiloto y la pantalla de programaciones.
 4. **1:12 · Casos de borde y fallas.** Revisa filas rechazadas y un archivo con una columna obligatoria ausente. El video registra la respuesta HTTP 503 del diagnóstico local sin Gemini y menciona los fallos del proveedor observados en el ensayo anterior.
+5. **1:37 · Consulta real a Gemini.** El copiloto consulta noviembre de 2026, muestra **Generado por Gemini** y conserva los **CLP 44.000 y 3 órdenes** calculados por VentasETL.
 
 ### Recorrido ampliado de la aplicación
 
@@ -212,12 +213,13 @@ Para ejecutar los ejemplos conectados a Gemini, sigue las guías de [LangChain](
 
 ### 📈 Ensayo de modelos Gemini en VentasETL
 
-La tabla resume el ensayo registrado con cifras ficticias. Las columnas de latencia y costo quedan pendientes porque esas llamadas no generaron respuestas exitosas para medirlas.
+La tabla resume los ensayos con cifras ficticias. La consulta exitosa de la demo confirma el uso del proveedor. La medición de latencia, tokens y costos por modelo sigue pendiente.
 
 | Modo o modelo ensayado | Resultado observado | Latencia de respuesta exitosa | Consumo y costo | Comportamiento de VentasETL |
 | --- | --- | --- | --- | --- |
 | **Modo local** | El verificador completó el recorrido con Gemini deshabilitado. | Pendiente de medición por volumen. | Sin llamadas al proveedor. | Panel, reportes, consultas y ayuda documental disponibles. |
 | `gemini-3.5-flash` | Tiempo de espera agotado. | Sin medición. | Sin medición. | Conservó las cifras y activó el respaldo local. |
+| `gemini-3.5-flash` · video actualizado | Respuesta exitosa del copiloto. | Sin medición. | Sin medición. | Mostró el indicador **Generado por Gemini** junto a los agregados de PostgreSQL. |
 | `gemini-3.6-flash` | Tiempo de espera agotado. | Sin medición. | Sin medición. | Conservó las cifras y activó el respaldo local. |
 | `gemini-3.8-flash` | HTTP 503 del proveedor. | Sin medición. | Sin medición. | Conservó las cifras y activó el respaldo local. |
 
