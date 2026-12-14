@@ -847,20 +847,8 @@ Hay dos verificaciones distintas; una no sustituye a la otra.
 
 ### Autochequeo de los cuatro criterios no compensables
 
-Ejecuta desde la raíz:
-
-```console
-python -m pytest tests/test_gate2.py -v
-```
-
-Estas cuatro pruebas locales comprueban el pipeline de punta a punta con
-servicios simulados, las citas, que el registro no persista la consulta ni el
-correo de prueba, y que la supervisión humana pause y reanude el grafo. No
-requieren Gemini ni validan por sí solas todas las dimensiones de la entrega.
-La salida muestra los nombres actuales de las pruebas; el encabezado y la
-duración dependen del entorno. Consulta la sección
-[Gate 2: autochequeo integrado y rúbrica](#gate-2-autochequeo-integrado-y-rúbrica)
-para los detalles.
+Consulta el comando y la cobertura de las cuatro pruebas en
+[Gate 2: autochequeo integrado y rúbrica](#gate-2-autochequeo-integrado-y-rúbrica).
 
 ### Verificador general del repositorio
 
