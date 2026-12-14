@@ -89,9 +89,15 @@ Para crear la primera cuenta en una instalación vacía, ejecuta:
 docker compose --env-file ventas_etl/.env -f ventas_etl/compose.yaml exec app python db.py
 ```
 
-Selecciona `administrador` para la primera cuenta. Desde Configuración puedes crear cuentas de operador o analista. Las contraseñas se guardan con Argon2id. El primer archivo `.env` se genera en el equipo y conserva la contraseña propia de su base.
+Cuando el comando te pida los datos, introduce lo siguiente:
 
-Para ejecutar los verificadores de la demo en una instalación nueva, registra la cuenta recién creada. El asistente te pide la contraseña de forma interactiva:
+1. **Rol.** Escribe `administrador`.
+2. **Correo.** Elige un correo de prueba, por ejemplo `revisor@example.test`.
+3. **Contraseña.** Elige una contraseña local de 12 a 128 caracteres. La consola oculta lo que escribes.
+
+En [VentasETL AI](http://127.0.0.1:8090/), inicia sesión con ese correo y esa contraseña. Cada instalación nueva necesita su propia cuenta. Desde **Configuración** puedes crear cuentas de operador o analista. La aplicación guarda las contraseñas con Argon2id. La contraseña de PostgreSQL se genera aparte en `.env`.
+
+Para ejecutar el verificador HTTP, registra la misma cuenta administradora. El asistente te pide el correo y la contraseña de forma interactiva y los guarda en `ventas_etl/.env.demo`, un archivo local excluido de Git y del ZIP:
 
 ```powershell
 python ventas_etl/preparar_demo.py
