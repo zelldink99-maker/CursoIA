@@ -6,6 +6,7 @@ Responsable de los cambios: **Igor Inostroza**.
 
 ## 2026-12-14
 
+- Se detalló cómo crear la primera cuenta de prueba, iniciar sesión y registrar las credenciales locales para el verificador HTTP.
 - Se consolidó el autochequeo de Gate 2 en una sola sección y se concentraron los resultados esperados de VentasETL en la tabla de muestras.
 - Se añadió al video una consulta real a `gemini-3.5-flash` desde el copiloto, con el indicador de origen y las métricas de la muestra sintética.
 - Se reordenaron los bloques del README principal según la secuencia del curso y se mantuvieron los enlaces a sus secciones.
