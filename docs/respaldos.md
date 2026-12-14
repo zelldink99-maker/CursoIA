@@ -31,14 +31,14 @@ Retira el respaldo de la ejecución cuando el cliente Gemini esté integrado en 
    $env:PERMITIR_RESPALDO = '1'
    docker compose up -d --build --wait
    curl.exe -s http://127.0.0.1:8000/salud
-   python ejecutar_escenarios.py
-   python ejecutar_escenarios.py --destino api
-   python registrar_ejecucion.py
+   python -m scripts.qa.ejecutar_escenarios
+   python -m scripts.qa.ejecutar_escenarios --destino api
+   python -m scripts.qa.registrar_ejecucion
    ```
 
    Espera `modelo_activo: respaldo`, 14 de 14 por cada recorrido y la fila `Modelo | respaldo` en el registro.
 
-3. Cambia `$env:PERMITIR_RESPALDO = '0'` y ejecuta `docker compose up -d --wait --wait-timeout 120`. Espera que Docker indique que la API no está sana. Comprueba el 503 con `curl.exe -i http://127.0.0.1:8000/salud` y ejecuta `python ejecutar_escenarios.py --destino api`. Deben pasar los dos escenarios de entrada inválida con HTTP 422. Los otros doce deben devolver HTTP 503.
+3. Cambia `$env:PERMITIR_RESPALDO = '0'` y ejecuta `docker compose up -d --wait --wait-timeout 120`. Espera que Docker indique que la API no está sana. Comprueba el 503 con `curl.exe -i http://127.0.0.1:8000/salud` y ejecuta `python -m scripts.qa.ejecutar_escenarios --destino api`. Deben pasar los dos escenarios de entrada inválida con HTTP 422. Los otros doce deben devolver HTTP 503.
 4. Restaura el modo normal con `$env:MODELO = 'simulado'` y `docker compose up -d --wait`. Comprueba que `/salud` publique `simulado`.
 
 ## ❌ Errores frecuentes

@@ -2,29 +2,66 @@
 
 Los cambios importantes del proyecto se documentan en este archivo.
 
+Responsable de los cambios: **Igor Inostroza**.
+
+## 2026-12-14
+
+- Se sincronizaron el README de VentasETL y su plantilla de entorno, se documentó el puerto configurable y se excluyeron los archivos de carga local de Git y Docker.
+- Se retiraron los scripts Python de la raíz y se agruparon en `scripts/qa/`, `scripts/documentacion/` y `scripts/entrega/`. Se actualizaron sus importaciones, comandos, enlaces y verificaciones.
+- Se integró la entrega de VentasETL con su ficha de arquitectura, manual, evidencias de defensa y verificador HTTP de punta a punta.
+- Se incorporaron el flujo visual de carga y validación, la comparación mensual, el copiloto con repreguntas y ayuda documental citada, la explicación de rechazos y el borrador de informe ejecutivo.
+- Se actualizó la documentación de decisiones, limitaciones, riesgos, trazas y revisión de secretos para incluir la aplicación Excel y su integración opcional con Gemini.
+- Se reorganizaron los README con rutas de entrada para VentasETL, FastAPI y Docker, el servicio CSV y los ejercicios de LangChain y RAG. La guía de VentasETL incorpora el diagrama, el ensayo de modelos y la matriz de pruebas.
+- Se reemplazó el guion en la portada de entrega por un video de puesta en marcha desde una base vacía con muestras sintéticas, camino feliz, rechazos y diagnóstico de Gemini.
+- Se ordenó el inventario de entrega por aplicación, laboratorio, servicio CSV y evidencias. El empaquetado exige el video y la documentación de arranque.
+- Se contrastaron los ocho criterios y las cuatro condiciones de las imágenes con las evidencias de VentasETL. Se dejó pendiente la confirmación del evaluador sobre la defensa en vivo y la revisión humana de la transferencia.
+
+## 2026-12-10
+
+- Bloque 45. Se añadió la referencia de FastAPI generada con ejemplos ejecutables, se documentaron las decisiones y limitaciones, y se preparó el protocolo de transferencia.
+
+## 2026-12-09
+
+- Gate 2. Se integró la propagación de identificadores de traza y la revisión de privacidad de los registros.
+- Bloque 42. Se incorporó la matriz de pruebas con cinco escenarios.
+- Bloque 43. Se documentaron las mitigaciones y su verificación con una matriz de riesgos.
+- Bloque 44. Se añadió el diario de fricción y el verificador del README técnico.
+
 ## 2026-12-04
 
 ### Añadido
 
 - Bloque 40: suite end-to-end con catorce escenarios reproducibles en
-  `escenarios.py`, ejecutor por interfaz o API en
-  `ejecutar_escenarios.py` y guía completa en
+  `scripts/qa/escenarios.py`, ejecutor por interfaz o API en
+  `scripts/qa/ejecutar_escenarios.py` y guía completa en
   `docs/bloque-40-ejecucion-end-to-end.md`.
 - Bloque 40: ajuste iterativo de configuración y prompt, dos escenarios
   de control, pruebas parciales adicionales y bitácora de decisiones en
   `docs/bitacora_ajustes.md`.
-- Bloque 40: `verificar_ejecucion.py` con cinco comprobaciones EJE-1 a EJE-5
+- Bloque 40: `scripts/qa/verificar_ejecucion.py` con cinco comprobaciones EJE-1 a EJE-5
   y guía final de ejecución documentada y repetible.
-- Bloque 41: `registrar_ejecucion.py` genera el registro reproducible,
+- Bloque 41: `scripts/qa/registrar_ejecucion.py` genera el registro reproducible,
   conserva las notas manuales y bloquea ejecuciones sin servicio o con forma
   de secreto.
 - Bloque 41: `docs/registro_ejecucion.md` conserva la evidencia automática
   de 14 escenarios y las secciones manuales de interpretación.
-- Bloque 41: `verificar_registro.py` valida estructura, vigencia del commit,
+- Bloque 41: `scripts/qa/verificar_registro.py` valida estructura, vigencia del commit,
   cifras, notas manuales, declaración de respaldos y ausencia de secretos.
 - Bloque 41: respaldo explícito para el modelo de soporte, visible en
   `/salud` y en el registro de ejecución. La guía de activación, pruebas
   y retiro está en [docs/respaldos.md](docs/respaldos.md).
+
+## 2026-12-03
+
+- Se separó la cadena de soporte en componentes, se incorporaron guardias de contrato y se añadieron el diagnóstico y el plan de pruebas parciales.
+
+## 2026-12-02
+
+- Se compusieron la interfaz y la API con Docker Compose, se integró la configuración de entorno y se añadieron los controles de secretos y el protocolo de revisión cruzada.
+
+## 2026-12-01
+
+- Se empaquetó y verificó la imagen Docker del servicio CSV con dependencias de ejecución separadas de las de prueba.
 
 ## Igor Inostroza - 2026-11-30
 

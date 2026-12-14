@@ -37,7 +37,7 @@ La bitácora completa está en [bitacora_ajustes.md](bitacora_ajustes.md).
 ```powershell
 python -m pytest tests/parciales/test_recuperar.py -q
 python -m pytest -q
-python ejecutar_escenarios.py --dos-veces
+python -m scripts.qa.ejecutar_escenarios --dos-veces
 ```
 
 Después de cambiar código de `servicio/`, reconstruye los contenedores:

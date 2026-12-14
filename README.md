@@ -1,18 +1,46 @@
-# Especialización en Desarrollo con IA Generativa (Accenture)
+# 📊 VentasETL AI — De Excel a reportes de ventas trazables
 
-Este repositorio reúne una API local de reportes post-ETL, un flujo de soporte
-con recuperación simulada y ejercicios de evaluación de modelos generativos.
-Los reportes se calculan desde CSV; los ejemplos de Gemini pueden requerir
-credenciales y generar costos. Esta guía empieza por instalar y comprobar el
-proyecto; las guías por bloque documentan las actividades y sus evidencias.
+> Proyecto de la Especialización en Desarrollo con IA Generativa (Accenture).
+> Carga planillas Excel, revisa errores fila a fila, publica ventas en PostgreSQL
+> y concilia el panel, el detalle y las exportaciones bajo los mismos filtros.
 
-La demo [VentasETL AI](ventas_etl/README.md) agrega carga de Excel, PostgreSQL,
-dashboard, reportes y chat de ventas. Su guía incluye las muestras sintéticas y
-el recorrido de presentación.
+![Entrega Gate 3](https://img.shields.io/badge/Entrega-Gate%203-2563eb?style=flat-square)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=flat-square)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169e1?style=flat-square)
+
+## VentasETL AI · aplicación Gate 3
+
+| Desde aquí | Qué encontrarás |
+| --- | --- |
+| 📘 [README de VentasETL](ventas_etl/README.md) | Flujo de negocio, arquitectura por capas, arranque, evaluación de Gemini y matriz de pruebas. |
+| 🎬 [Video desde una base vacía](ventas_etl/docs/puesta_en_marcha.webm) | Puesta en marcha, primera publicación y casos de borde con datos sintéticos. |
+| [Ficha funcional y arquitectura](ventas_etl/docs/arquitectura_gate3.md) | Requisitos observables, persistencia, integración con IA y rutas de la API. |
+| [Entrega Gate 3](docs/entrega_gate3.md) | Rúbrica, condiciones de aprobación, resultados e inventario. |
+
+### Mapa del repositorio
+
+| Área | Cómo empezar |
+| --- | --- |
+| Aplicación Excel y PostgreSQL | [Arranque Docker de VentasETL](ventas_etl/README.md#3-instalación-reproducible-con-docker) y [contratos de FastAPI](ventas_etl/docs/arquitectura_gate3.md). |
+| LangChain y RAG semántico | [Laboratorio Gate 2](src/GATE_2), [cadena y pruebas](#bloque-18--langchain-primera-chain-de-tres-pasos) e [indexación en Chroma](#bloque-24--rag-indexación-del-corpus-y-embeddings). |
+| API CSV y soporte | [Arranque local](#cómo-arrancar), [API documentada](docs/api.md) y [composición Docker](#arrancar-con-docker-compose). |
+| Pruebas, herramientas y evidencias | [Suite](tests), [scripts de verificación](scripts), [inventario por áreas](docs/inventario_gate3.md) y [changelog](CHANGELOG.md). |
+
+Para ver el flujo completo, sigue el [arranque con Docker](ventas_etl/README.md#3-instalación-reproducible-con-docker)
+y publica [la muestra de ventas](ventas_etl/fixtures/ventas_demo.xlsx).
+En noviembre de 2026, esa muestra da **CLP 44.000 y 3 órdenes**. El copiloto
+consulta las ventas publicadas y ofrece ayuda con citas del manual.
 
 <p align="center">
   <img src="docs/IA.jpg" alt="Inteligencia artificial aplicada al desarrollo" width="800">
 </p>
+
+## Guía del servicio CSV y laboratorio del curso
+
+Las secciones siguientes documentan el servicio local de reportes desde CSV,
+el flujo de soporte con recuperación simulada y los ejercicios de Gemini.
+Los comandos de Docker ejecutados desde la raíz en esta guía corresponden a
+esa composición. Para la aplicación Excel, usa los comandos del README de VentasETL.
 
 ## Requisitos
 
@@ -106,6 +134,8 @@ excluye. Al terminar, puedes salir del entorno virtual con `deactivate`.
 
 ## Cómo arrancar
 
+La composición de la raíz sirve la API en http://127.0.0.1:8000 y la interfaz de soporte en http://127.0.0.1:8080.
+
 Desde la raíz, con el entorno virtual activado, inicia la API de reportes:
 
 ```powershell
@@ -153,22 +183,22 @@ FastAPI. Desde la raíz, con el entorno virtual activo, puedes regenerar la
 referencia y verificar si coincide con el servicio:
 
 ```console
-python generar_api_md.py
-python generar_api_md.py --comprobar
+python -m scripts.documentacion.generar_api_md
+python -m scripts.documentacion.generar_api_md --comprobar
 python -m pytest tests/parciales/test_api_md.py -q
 ```
 
 La generación usa las dependencias de `requirements.txt` y el CSV de prueba
 del repositorio. Los ejemplos funcionan sin levantar Uvicorn ni usar claves.
-Cuando agregues una operación a OpenAPI, añade su petición en `ejemplos_api.py`.
+Cuando agregues una operación a OpenAPI, añade su petición en `scripts/documentacion/ejemplos_api.py`.
 
 La [prueba cruzada de transferencia](docs/prueba_transferencia.md) contiene el
 protocolo para un compañero y el registro de las pasadas. Guarda los tiempos y
-observaciones reales en `transferencia.py`, luego regenera y verifica el registro:
+observaciones reales en `scripts/documentacion/transferencia.py`, luego regenera y verifica el registro:
 
 ```console
-python registrar_transferencia.py --escribir
-python verificar_transferencia.py
+python -m scripts.documentacion.registrar_transferencia --escribir
+python -m scripts.documentacion.verificar_transferencia
 ```
 
 ## Pruebas
@@ -191,6 +221,8 @@ los comandos de las secciones correspondientes más adelante.
 - **D-05** API e interfaz en contenedores separados.
 - **D-06** Referencia de API generada con ejemplos ejecutados.
 - **D-07** Reportes deterministas a partir del CSV.
+- **D-08** Publicación transaccional en VentasETL con explicación opcional de Gemini.
+- **D-09** Ayuda documental con citas y trazas por petición.
 
 El contexto, las alternativas y los costos están en
 [docs/decisiones.md](docs/decisiones.md).
@@ -203,15 +235,16 @@ El contexto, las alternativas y los costos están en
 - **LIM-04** Una afirmación agregada puede pasar el control de respaldo.
 - **LIM-05** Las cifras en letras requieren revisión manual.
 - **LIM-06** Una coincidencia léxica puede recuperar un sentido distinto.
+- **LIM-07** La ayuda de VentasETL se abstiene al quedar sin evidencia del manual.
 
 Consulta [docs/limitaciones.md](docs/limitaciones.md) para ver el origen,
 el efecto y el riesgo de cada límite. Después de editar la matriz de riesgos,
 regenera su registro y ejecuta las comprobaciones:
 
 ```console
-python riesgos.py --escribir
-python verificar_riesgos.py
-python verificar_decisiones.py
+python -m scripts.qa.riesgos --escribir
+python -m scripts.qa.verificar_riesgos
+python -m scripts.documentacion.verificar_decisiones
 ```
 
 ## Diario de fricción
@@ -221,8 +254,8 @@ La auditoría inicial de este README y sus fuentes está en
 y comprobar que el README conserva las secciones que esas fricciones pedían:
 
 ```console
-python contar_friccion.py
-python contar_friccion.py --readme README.md
+python -m scripts.documentacion.contar_friccion
+python -m scripts.documentacion.contar_friccion --readme README.md
 ```
 
 ## Verificación del README y prueba en frío
@@ -232,7 +265,7 @@ secretos y versión de Python reales del proyecto. También ejecuta la suite de
 pruebas local:
 
 ```console
-python verificar_readme.py
+python -m scripts.documentacion.verificar_readme
 ```
 
 Para comprobar las funciones del verificador y las diez secciones del diario:
@@ -248,7 +281,7 @@ cambios sin commit. Antes de ejecutarla, asegúrate también de que el puerto 80
 esté libre:
 
 ```console
-python probar_en_frio.py
+python -m scripts.entrega.probar_en_frio
 ```
 
 La actividad completa y sus casos de fallo están documentados en el propio
@@ -268,17 +301,20 @@ Para la metodología, los fallos esperados y el autochequeo, consulta
 | `docs/` | Guías por bloque, ficha de diseño, matrices y registros |
 | `data/` | Datos de prueba para los reportes |
 | `presupuesto/` y `prompts/` | Presupuesto del MVP y banco de prompts |
-| Raíz | `escenarios.py`, `ejecutar_escenarios.py`, matrices, registradores y verificadores end-to-end |
+| `ventas_etl/` | Aplicación Excel, frontend, migraciones, muestras y Compose de VentasETL |
+| `scripts/qa/` | Escenarios, matrices, riesgos y verificadores de ejecución |
+| `scripts/documentacion/` | Generación de la referencia API, validación del README y transferencia |
+| `scripts/entrega/` | Instalación en frío, comprobación del guion y empaquetado Gate 3 |
 
 ## Matriz de Pruebas
 
-La matriz propia del proyecto está en `matriz_pruebas.py`. Contiene escenarios
+La matriz propia del proyecto está en `scripts/qa/matriz_pruebas.py`. Contiene escenarios
 válidos, inválidos y de borde que protegen los requisitos imprescindibles
 de la ficha.
 
 ```console
-python ejecutar_matriz.py --escribir
-python verificar_matriz.py
+python -m scripts.qa.ejecutar_matriz --escribir
+python -m scripts.qa.verificar_matriz
 python -m pytest tests/parciales/test_matriz.py -q
 ```
 
@@ -295,11 +331,11 @@ verificable de riesgos desde la raíz:
 
 ```powershell
 python -m pytest tests/parciales/test_fundamentacion.py tests/parciales/test_seguridad.py -q
-python registrar_alucinaciones.py --escribir
-python verificar_mitigaciones.py
-python verificar_mitigaciones.py --solo-salida
-python riesgos.py --escribir
-python verificar_riesgos.py
+python -m scripts.qa.registrar_alucinaciones --escribir
+python -m scripts.qa.verificar_mitigaciones
+python -m scripts.qa.verificar_mitigaciones --solo-salida
+python -m scripts.qa.riesgos --escribir
+python -m scripts.qa.verificar_riesgos
 ```
 
 Los ataques se prueban únicamente en memoria con modelos de prueba; no apuntes
@@ -1223,7 +1259,7 @@ Espera 7 de 7 reglas por Dockerfile, 5 de 5 comprobaciones de secretos por
 imagen y 7 de 7 en el stack. El verificador de entrega llega a 7 de 7
 cuando también está completo el registro de revisión.
 
-### Detener Docker Compose
+## Cómo detener
 
 ```powershell
 docker compose --env-file .env.example down
@@ -1232,7 +1268,7 @@ docker compose --env-file .env.example down
 Si usaste la configuración local, omite `--env-file .env.example` también
 al detener. Después de `down`, la lista de contenedores del proyecto queda vacía.
 
-### Problemas frecuentes de Docker Compose
+## Problemas frecuentes
 
 - **Puerto ocupado**. Libera el 8000 o el 8080. Si cambias el puerto publicado,
   actualiza `compose.yaml`, las direcciones del README y `scripts/verificar_stack.py`.
@@ -1313,7 +1349,7 @@ Los cinco defectos se probaron de uno en uno en copias temporales de la cadena.
 
 ### Diagnóstico de un contrato roto
 
-Ejecuta `python diagnostico.py` desde la raíz para revisar la salida de
+Ejecuta `python -m scripts.qa.diagnostico` desde la raíz para revisar la salida de
 cada etapa. La [guía de diagnóstico](docs/diagnosticos.md) muestra cómo
 reproducir el renombre de un campo, localizar qué componente incumple el
 contrato y verificar el arreglo por la interfaz.
@@ -1322,21 +1358,21 @@ contrato y verificar el arreglo por la interfaz.
 
 El [plan de pruebas parciales](docs/pruebas_parciales.md) cubre seis
 componentes y registra los defectos detectados. Ejecuta
-`python verificar_parciales.py` desde la raíz para verificar el plan.
+`python -m scripts.qa.verificar_parciales` desde la raíz para verificar el plan.
 
 ## Bloque 40 — Ejecución end-to-end con datos simulados
 
 La suite completa recorre la interfaz, la red HTTP y la cadena simulada
 mediante catorce escenarios reproducibles. Los escenarios viven en
-[escenarios.py](escenarios.py) y el ejecutor está en
-[ejecutar_escenarios.py](ejecutar_escenarios.py).
+[scripts/qa/escenarios.py](scripts/qa/escenarios.py) y el ejecutor está en
+[scripts/qa/ejecutar_escenarios.py](scripts/qa/ejecutar_escenarios.py).
 
 Con los dos servicios levantados, ejecuta:
 
 ```powershell
-python ejecutar_escenarios.py
-python ejecutar_escenarios.py --destino api
-python ejecutar_escenarios.py --dos-veces
+python -m scripts.qa.ejecutar_escenarios
+python -m scripts.qa.ejecutar_escenarios --destino api
+python -m scripts.qa.ejecutar_escenarios --dos-veces
 ```
 
 El ejecutor no se detiene ante el primer fallo y compara estado, texto y
@@ -1360,7 +1396,7 @@ conservados y descartados.
 
 ### Verificación final de la ejecución
 
-Ejecuta `python verificar_ejecucion.py` para comprobar la forma del conjunto
+Ejecuta `python -m scripts.qa.verificar_ejecucion` para comprobar la forma del conjunto
 de escenarios, la bitácora, la disponibilidad de los servicios, el resultado
 de los escenarios y su repetibilidad. La
 [guía de ejecución completada](docs/bloque-40-ejecucion-completada.md)
@@ -1368,7 +1404,7 @@ describe las cinco comprobaciones EJE-1 a EJE-5.
 
 ## Bloque 41 — Registro de ejecución completa
 
-El generador [registrar_ejecucion.py](registrar_ejecucion.py) crea
+El generador [scripts/qa/registrar_ejecucion.py](scripts/qa/registrar_ejecucion.py) crea
 [registro_ejecucion.md](docs/registro_ejecucion.md) con el commit, el entorno,
 las imágenes, las pruebas, los ajustes y los resultados de los escenarios.
 
@@ -1384,7 +1420,7 @@ La [guía de componentes de respaldo](docs/respaldos.md) explica cómo autorizar
 el respaldo de Gemini en soporte, comprobar qué modelo atiende y documentar
 su uso en el registro.
 
-Ejecuta `python verificar_registro.py` desde la raíz para comprobar la
+Ejecuta `python -m scripts.qa.verificar_registro` desde la raíz para comprobar la
 estructura del documento, las notas manuales, la vigencia del commit, las
 cifras, la declaración del respaldo y la ausencia de secretos.
 
@@ -1393,10 +1429,10 @@ El cierre completo se puede reproducir con:
 ```powershell
 docker compose up -d --build --wait
 python -m pytest -q
-python ejecutar_escenarios.py --dos-veces
-python verificar_ejecucion.py
-python registrar_ejecucion.py
-python verificar_registro.py
+python -m scripts.qa.ejecutar_escenarios --dos-veces
+python -m scripts.qa.verificar_ejecucion
+python -m scripts.qa.registrar_ejecucion
+python -m scripts.qa.verificar_registro
 ```
 
 ## Siguientes pasos

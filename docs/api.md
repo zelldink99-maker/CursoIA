@@ -1,6 +1,6 @@
 # Referencia de la API
 
-Documento generado por `generar_api_md.py` desde OpenAPI y respuestas reales del servicio.
+Documento generado por `scripts/documentacion/generar_api_md.py` desde OpenAPI y respuestas reales del servicio.
 
 Dirección base local: `http://127.0.0.1:8000`. Los comandos `curl` usan sintaxis de Bash.
 

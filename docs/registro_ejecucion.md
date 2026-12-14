@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-04 12:45:56 |
-| Commit del código | 0c29bee (sin cambios) |
+| Fecha (UTC) | 2026-12-14 22:24:36 |
+| Commit del código | 0249252 (con cambios sin confirmar) |
 | Python | 3.14.7 |
 | Imágenes | asistente-soporte/api:0.4 (healthy), sha256:6e3ebce0828675fcfc0c68682cd36b1bdf23e88048548ffa0ca1b485d592933d (healthy) |
 
@@ -18,12 +18,12 @@
 | API | real | contenedor asistente-soporte/api |
 | Recuperación | simulado | manual en memoria (cadena.py) |
 | Datos de pedidos | simulado | PEDIDOS en logica.py |
-| Modelo | respaldo | ModeloRespaldo, porque el modelo real no está disponible |
+| Modelo | simulado | ModeloSimulado, sin red ni clave |
 
 ## Resultados
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 283 pasan, 0 fallan, 3 omitidas.
+- Pruebas automáticas: 359 pasan, 0 fallan, 3 omitidas.
 - Ajustes: 4 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |

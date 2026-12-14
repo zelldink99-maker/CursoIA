@@ -1,3 +1,4 @@
+from calendar import monthrange
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
@@ -65,6 +66,44 @@ def summary(db, org, filters):
         f"SELECT DISTINCT run FROM sales WHERE {where} ORDER BY run LIMIT 100", args
     ).fetchall()
     return {**total, **groups, "fuentes": [row["run"] for row in sources]}
+
+
+def month_filters(month, region, categoria):
+    return Filters(desde=month.replace(day=1), hasta=month.replace(day=monthrange(month.year, month.month)[1]),
+                   region=region, categoria=categoria)
+
+
+def monthly_comparison(db, org, actual, anterior, region, categoria):
+    filters = [month_filters(month, region, categoria) for month in (actual, anterior)]
+    metrics = [summary(db, org, item) for item in filters]
+    series = []
+    for item in filters:
+        where, args = sales_filter(org, item)
+        rows = db.execute(f"SELECT day, sum(net) AS ventas FROM sales WHERE {where} GROUP BY day", args).fetchall()
+        amounts = {row["day"].day: int(row["ventas"]) for row in rows}
+        series.append([amounts.get(day, 0) for day in range(1, item.hasta.day + 1)])
+    dimensions = {}
+    category_share = []
+    for key, column in (("regiones", "region"), ("categorias", "category")):
+        grouped = []
+        for item in filters:
+            where, args = sales_filter(org, item)
+            rows = db.execute(f"SELECT {column} AS nombre, sum(net) AS ventas FROM sales WHERE {where} GROUP BY 1", args).fetchall()
+            grouped.append({row["nombre"]: int(row["ventas"]) for row in rows})
+        a, b = grouped
+        if key == "categorias":
+            ordered = sorted(a.items(), key=lambda item: (-item[1], item[0]))
+            category_share = [{"grupo": group, "ventas": amount} for group, amount in ordered[:5]]
+            if len(ordered) > 5:
+                category_share.append({"grupo": "Resto de categorías", "ventas": sum(v for _, v in ordered[5:])})
+        ranking = [{"grupo": grupo, "actual": a.get(grupo, 0), "anterior": b.get(grupo, 0),
+                    "cambio": a.get(grupo, 0) - b.get(grupo, 0)} for grupo in a.keys() | b.keys()]
+        dimensions[key] = sorted(ranking, key=lambda row: (-abs(row["cambio"]), row["grupo"]))[:12]
+    return {
+        **{name: {"filtros": f, "serie": values, **{k: m[k] for k in ("ventas", "ordenes", "ticket", "fuentes")}}
+           for name, f, values, m in zip(("actual", "anterior"), filters, series, metrics)},
+        **dimensions, "participacion_categorias": category_share,
+    }
 
 
 def safe_cell(value):

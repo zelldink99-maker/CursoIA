@@ -7,7 +7,7 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from contar_friccion import DIARIO, falta_en, leer_diario
+from scripts.documentacion.contar_friccion import DIARIO, falta_en, leer_diario
 
 
 def test_diario_cuenta_las_doce_fricciones_y_diez_secciones():

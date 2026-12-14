@@ -15,9 +15,11 @@ PREFIX = "/api/v1"
 
 
 class Client:
-    def __init__(self):
+    def __init__(self, base=BASE, timeout=30):
         self.opener = build_opener(HTTPCookieProcessor(CookieJar()))
         self.csrf = ""
+        self.base = base.rstrip("/")
+        self.timeout = timeout
 
     def request(self, path, method="GET", data=None, headers=None, code=200, raw=False):
         request_headers = dict(headers or {})
@@ -26,9 +28,9 @@ class Client:
         if isinstance(data, dict):
             data = json.dumps(data).encode()
             request_headers["Content-Type"] = "application/json"
-        request = Request(BASE + path, data=data, headers=request_headers, method=method)
+        request = Request(self.base + path, data=data, headers=request_headers, method=method)
         try:
-            response = self.opener.open(request, timeout=30)
+            response = self.opener.open(request, timeout=self.timeout)
         except HTTPError as error:
             response = error
         with response:
@@ -79,6 +81,9 @@ def verify(credentials):
     bad = client.upload("ventas_con_errores.xlsx")
     errors = client.request(PREFIX + "/etl/validate", "POST", {"upload": bad["id"], "hoja": "Ventas"})
     assert (errors["aceptadas"], errors["rechazadas"]) == (2, 4)
+    review = client.request(PREFIX + "/ai/load-review", "POST", {"upload": bad["id"], "hoja": "Ventas"})
+    assert (review["aceptadas"], review["rechazadas"]) == (2, 4)
+    assert sum(amount for _, amount in review["motivos"]) == 4 and review["trace_id"]
     missing = client.upload("ventas_columnas_incompletas.xlsx")
     client.request(PREFIX + "/etl/runs", "POST",
                    {"upload": missing["id"], "hoja": "Ventas"}, code=422)
@@ -97,6 +102,16 @@ def verify(credentials):
     filters = "?desde=2026-11-01&hasta=2026-11-30"
     november = client.request(PREFIX + "/analytics/summary" + filters)
     assert (november["ventas"], november["ordenes"]) == (44000, 3)
+    months = {"actual": "2026-11-01", "anterior": "2026-10-01"}
+    compare = client.request(PREFIX + "/analytics/comparison?actual=2026-11-01&anterior=2026-10-01")
+    assert compare["actual"]["ventas"] == sum(compare["actual"]["serie"]) == 44000
+    assert len(compare["actual"]["serie"]) == 30 and len(compare["anterior"]["serie"]) == 31
+    assert sum(row["cambio"] for row in compare["regiones"]) == 44000 - compare["anterior"]["ventas"]
+    assert sum(row["ventas"] for row in compare["participacion_categorias"]) == 44000
+    explanation = client.request(PREFIX + "/ai/comparison", "POST", months)
+    assert explanation["comparacion"]["actual"]["ventas"] == 44000 and explanation["trace_id"]
+    executive = client.request(PREFIX + "/ai/executive-report", "POST", {"desde": "2026-11-01", "hasta": "2026-11-30"})
+    assert executive["metricas"]["ventas"] == 44000 and executive["resumen"] and executive["fuentes"]
     assert client.request(PREFIX + "/reports/pdf" + filters, raw=True).startswith(b"%PDF")
     assert client.request(PREFIX + "/reports/xlsx" + filters, raw=True).startswith(b"PK")
     detail = client.request(PREFIX + "/reports/detail" + filters)
@@ -108,6 +123,31 @@ def verify(credentials):
                           {"pregunta": "¿Cuánto se vendió por región en noviembre de 2026?"})
     assert chat["answer"]["ventas"] == 44000
     client.request(PREFIX + f"/chat/sessions/{chat['id']}", "DELETE")
+    followup = client.request(PREFIX + "/chat/sessions", "POST", {
+        "pregunta": "¿Y solo en Metropolitana?", "continuacion": True,
+        "filtros": {"region": "Metropolitana", "desde": "2026-11-01", "hasta": "2026-11-30"},
+    })
+    assert followup["answer"]["ventas"] == client.request(PREFIX + "/analytics/summary" + filters + "&region=Metropolitana")["ventas"]
+    client.request(PREFIX + f"/chat/sessions/{followup['id']}", "DELETE")
+    comparison_chat = client.request(PREFIX + "/chat/sessions", "POST", {
+        "pregunta": "Compara noviembre de 2026 con octubre de 2026",
+    })
+    try:
+        response = comparison_chat["answer"]
+        assert response["ventas"] == 44000 and response["comparacion"]["anterior"]["filtros"]["desde"] == "2026-10-01"
+        assert response["modo"] in {"gemini", "respaldo", "simulado"} and response["trace_id"]
+    finally:
+        client.request(PREFIX + f"/chat/sessions/{comparison_chat['id']}", "DELETE")
+    comparison_followup = client.request(PREFIX + "/chat/sessions", "POST", {
+        "pregunta": "¿Y solo en Metropolitana?", "continuacion": True, "filtros": {"region": "Metropolitana"},
+        "comparar_meses": ["2026-11-01", "2026-10-01"],
+    })
+    try:
+        scopes = comparison_followup["answer"]["comparacion"]
+        assert scopes["actual"]["filtros"]["region"] == scopes["anterior"]["filtros"]["region"] == "Metropolitana"
+        assert scopes["anterior"]["filtros"]["desde"] == "2026-10-01"
+    finally:
+        client.request(PREFIX + f"/chat/sessions/{comparison_followup['id']}", "DELETE")
 
     schedule = client.request(PREFIX + "/schedules", "POST",
                               {"run": run["id"], "frequency": "diaria"})
@@ -123,7 +163,7 @@ def verify(credentials):
     assert any(event["action"] == "exportación xlsx" for event in events)
     client.request(PREFIX + "/auth/logout", "POST")
     client.request(PREFIX + "/auth/me", code=401)
-    print("Demo verificada: rutas, sesión, CSRF, cuatro Excel, idempotencia, filtros, reportes, chat y programaciones.")
+    print("Demo verificada: rutas, sesión, CSRF, cuatro Excel, idempotencia, comparación, acciones de IA, reportes, chat y programaciones.")
 
 
 if __name__ == "__main__":

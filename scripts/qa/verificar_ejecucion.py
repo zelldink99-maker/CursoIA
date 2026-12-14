@@ -6,8 +6,8 @@ from pathlib import Path
 
 import httpx2
 
-import ejecutar_escenarios as ee
-from escenarios import ESCENARIOS
+from scripts.qa import ejecutar_escenarios as ee
+from scripts.qa.escenarios import ESCENARIOS
 
 BITACORA = Path("docs/bitacora_ajustes.md")
 COLUMNAS = [

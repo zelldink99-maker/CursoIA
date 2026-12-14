@@ -8,7 +8,7 @@ Huella del registro: 16720500dcfa
 
 ## Antes de la sesión
 
-Comprueba que `git status --short` esté vacío, ejecuta `python generar_api_md.py --comprobar` y `python probar_en_frio.py`, y comparte el commit probado con una persona nueva en el proyecto.
+Comprueba que `git status --short` esté vacío, ejecuta `python -m scripts.documentacion.generar_api_md --comprobar` y `python -m scripts.entrega.probar_en_frio`, y comparte el commit probado con una persona nueva en el proyecto.
 
 La persona usa el [README](../README.md) y la [referencia de la API](api.md). Cronometra desde el inicio de la clonación. Observa en silencio. Si pasan dos minutos sin avance, registra lo ocurrido y deja que pregunte. Anota una observación por cada pregunta al autor. Registra el tiempo de la primera respuesta y continúa con las cinco tareas.
 

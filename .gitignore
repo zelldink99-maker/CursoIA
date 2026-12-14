@@ -35,6 +35,12 @@ prompts/registro_resultados.json
 vectorstore/
 vectorstore_ejemplo/
 
+# Archivo de distribución del capstone
+/entrega/*.zip
+
+# Archivos cargados al ejecutar VentasETL directamente en el equipo
+/ventas_etl/local_data/
+
 # Cuerpo temporal de curl (Bloque 36)
 /cuerpo.json
 

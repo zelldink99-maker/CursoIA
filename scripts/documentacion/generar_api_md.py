@@ -12,11 +12,11 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from ejemplos_api import EJEMPLOS, SALUD_CAMPOS
+from scripts.documentacion.ejemplos_api import EJEMPLOS, SALUD_CAMPOS
 from servicio import logica
 from servicio.main import app
 
-SALIDA = Path(__file__).resolve().parent / "docs" / "api.md"
+SALIDA = Path(__file__).resolve().parents[2] / "docs" / "api.md"
 BASE = "http://127.0.0.1:8000"
 METODOS_HTTP = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
 ENTORNO_EJEMPLOS = {
@@ -191,7 +191,7 @@ def documento():
     contrato = operaciones(spec)
     lineas = [
         "# Referencia de la API", "",
-        "Documento generado por `generar_api_md.py` desde OpenAPI y respuestas reales del servicio.", "",
+        "Documento generado por `scripts/documentacion/generar_api_md.py` desde OpenAPI y respuestas reales del servicio.", "",
         f"Dirección base local: `{BASE}`. Los comandos `curl` usan sintaxis de Bash.", "",
         "En Windows PowerShell, usa el bloque de Python de cada ejemplo con el entorno virtual activo. "
         "Para un GET simple también puedes usar `curl.exe`.", "",
@@ -236,7 +236,7 @@ def main(argumentos=None):
     texto = documento()
     if opciones.comprobar:
         if not SALIDA.is_file() or SALIDA.read_text(encoding="utf-8") != texto:
-            print("docs/api.md falta o está desactualizado: ejecuta python generar_api_md.py")
+            print("docs/api.md falta o está desactualizado: ejecuta python -m scripts.documentacion.generar_api_md")
             return 1
         print("docs/api.md está al día con el servicio")
         return 0

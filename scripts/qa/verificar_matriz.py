@@ -4,7 +4,7 @@ import re
 import sys
 import textwrap
 
-from ejecutar_matriz import (
+from scripts.qa.ejecutar_matriz import (
     CLASIFICACIONES,
     abrir_cliente,
     cargar,

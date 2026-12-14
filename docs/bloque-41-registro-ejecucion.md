@@ -6,7 +6,7 @@ manuales posteriores a `AUTO:FIN` se conservan entre ejecuciones.
 
 ## Archivos
 
-- `registrar_ejecucion.py`: genera `docs/registro_ejecucion.md`.
+- `scripts/qa/registrar_ejecucion.py`: genera `docs/registro_ejecucion.md`.
 - `docs/registro_ejecucion.md`: evidencia automática y notas manuales.
 - `docs/bitacora_ajustes.md`: fuente resumida de las iteraciones.
 
@@ -15,7 +15,7 @@ manuales posteriores a `AUTO:FIN` se conservan entre ejecuciones.
 ```powershell
 git status --short
 docker compose up -d --wait
-python registrar_ejecucion.py
+python -m scripts.qa.registrar_ejecucion
 ```
 
 El registro identifica el commit actual, los cambios sin confirmar, las
@@ -37,9 +37,9 @@ Con el código confirmado y la composición levantada en el modo que vayas a
 registrar, ejecuta desde la raíz:
 
 ```powershell
-python verificar_ejecucion.py
-python registrar_ejecucion.py
-python verificar_registro.py
+python -m scripts.qa.verificar_ejecucion
+python -m scripts.qa.registrar_ejecucion
+python -m scripts.qa.verificar_registro
 ```
 
 El primer verificador debe aprobar las cinco comprobaciones de la ejecución.

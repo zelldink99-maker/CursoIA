@@ -13,6 +13,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && mkdir /datos && chown ventas /datos
 COPY *.py ./
 COPY --from=legado logica.py ./logica.py
+COPY --from=legado seguridad.py ./seguridad.py
+COPY docs/manual_operacion.md ./docs/manual_operacion.md
 COPY migrations/ migrations/
 COPY --from=web /web/dist ./static
 USER ventas

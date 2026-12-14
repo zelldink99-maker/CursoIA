@@ -3,8 +3,10 @@ import hashlib
 import json
 import logging
 import os
+import re
 import secrets
 from calendar import monthrange
+from collections import Counter
 
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -18,17 +20,21 @@ from zoneinfo import ZoneInfo
 from argon2.exceptions import VerifyMismatchError
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile
 from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from analytics import Filters, export_pdf, export_xlsx, sales_filter, summary
+from analytics import Filters, export_pdf, export_xlsx, monthly_comparison, sales_filter, summary
+from ayuda import MANUAL, resolver_ayuda
 from db import PASSWORDS, connect, migrate
 from etl import MAX_BYTES, headings, sheets, validate
-from generative import explain, provider_enabled
+from generative import explain, explain_structured, provider_enabled
 from logica import _extraer_periodo
+from seguridad import detectar_inyeccion, limpiar_salida, normalizar
 
 ROOT = Path(__file__).parent
 DATA = Path(os.environ.get("VENTAS_DATA", str(ROOT / "local_data")))
@@ -36,7 +42,7 @@ ZONE = ZoneInfo("America/Santiago")
 COOKIE = "ventas_session"
 PREFIX = "/api/v1"
 EDITOR = ("administrador", "operador")
-LOGGER = logging.getLogger(__name__)
+LOGGER = logging.getLogger("uvicorn.error").getChild("ventas_etl")
 ATTEMPTS = {}
 ATTEMPTS_LOCK = Lock()
 
@@ -109,13 +115,37 @@ async def lifespan(application):
 app = FastAPI(title="VentasETL AI", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
+def error_api(request, estado, codigo, mensaje, campos=None, headers=None):
+    body = {"codigo": codigo, "mensaje": mensaje, "detail": mensaje,
+            "trace_id": getattr(request.state, "trace_id", None)}
+    if campos is not None:
+        body["campos"] = campos
+    return JSONResponse(body, status_code=estado, headers=headers)
+
+
+@app.exception_handler(RequestValidationError)
+async def entrada_invalida(request, exc):
+    campos = [{"campo": ".".join(str(parte) for parte in error["loc"]), "problema": error["msg"]}
+              for error in exc.errors()]
+    return error_api(request, 422, "entrada_invalida", "Revisa los campos del formulario.", campos)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def fallo_http(request, exc):
+    return error_api(request, exc.status_code, f"http_{exc.status_code}", exc.detail, headers=exc.headers)
+
+
 @app.middleware("http")
 async def headers(request, call_next):
+    es_api = request.url.path.startswith(PREFIX + "/")
+    inicio = monotonic()
+    if es_api:
+        request.state.trace_id = uuid4().hex
     length = request.headers.get("content-length", "")
     if request.url.path == PREFIX + "/uploads" and request.method == "POST" and (
         not length.isdecimal() or len(length) > 9 or int(length) > MAX_BYTES + 65536
     ):
-        response = JSONResponse({"detail": "La carga excede el límite o no declara su tamaño."}, 413)
+        response = error_api(request, 413, "carga_invalida", "La carga excede el límite o no declara su tamaño.")
     else:
         response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -124,8 +154,14 @@ async def headers(request, call_next):
         "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
         "form-action 'self'; style-src 'self'; img-src 'self' data:"
     )
-    if request.url.path.startswith(PREFIX):
+    if es_api:
         response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Trace-Id"] = request.state.trace_id
+        LOGGER.info(json.dumps({"evento": "peticion_etl", "trace_id": request.state.trace_id,
+                                "ruta": getattr(request.scope.get("route"), "path", None),
+                                "metodo": request.method, "estado": response.status_code,
+                                "modo": getattr(request.state, "modo", None),
+                                "ms": round((monotonic() - inicio) * 1000)}))
     return response
 
 
@@ -191,17 +227,39 @@ class Schedule(BaseModel):
 class Question(BaseModel):
     pregunta: str = Field(min_length=1, max_length=600)
     filtros: Filters = Field(default_factory=Filters)
+    continuacion: bool = False
+    usar_periodo_de_pregunta: bool = False
+    comparar_meses: tuple[date, date] | None = None
 
 
 class DetailFilters(Filters):
     page: int = Field(default=1, ge=1, le=500)
 
 
+class Comparison(BaseModel):
+    actual: date
+    anterior: date
+    region: str = Field(default="", max_length=120)
+    categoria: str = Field(default="", max_length=120)
+
+
+def editorial(intent, evidence, local, request):
+    response, mode = explain_structured(intent, evidence) if evidence else (None, "simulado")
+    request.state.modo = mode
+    texto = response.model_dump() if response else local
+    return {
+        "resumen": limpiar_salida(texto["resumen"]),
+        "hallazgos": [limpiar_salida(line) for line in texto["hallazgos"]],
+        "sugerencias": [limpiar_salida(line) for line in texto["sugerencias"]],
+        "modo": mode, "trace_id": request.state.trace_id,
+    }
+
+
 @app.get(PREFIX + "/salud")
 def health():
     with connect() as db:
         db.execute("SELECT 1")
-    return {"estado": "ok"}
+    return {"estado": "ok", "modo_ia": "gemini" if provider_enabled() else "simulado"}
 
 
 @app.post(PREFIX + "/auth/login")
@@ -362,11 +420,27 @@ def load_rows(db, body, user):
 
 @app.post(PREFIX + "/etl/validate")
 def validate_load(body: Load, user=Depends(editor)):
+    accepted, errors = validation_statistics(body, user)
+    return {"aceptadas": accepted, "rechazadas": len(errors), "errores": errors[:100]}
+
+
+def validation_statistics(body, user):
     with connect() as db:
         rows, rejected = load_rows(db, body, user)
         known = existing_sales(db, user["org"], rows)
-    return {"aceptadas": len(rows) - len(known), "rechazadas": len(rejected) + len(known),
-            "errores": (rejected + known)[:100]}
+    return len(rows) - len(known), rejected + known
+
+
+@app.post(PREFIX + "/ai/load-review")
+def ai_load_review(body: Load, request: Request, user=Depends(editor)):
+    accepted, errors = validation_statistics(body, user)
+    reasons = Counter(row["motivo"] for row in errors)
+    local = {"resumen": "Prioriza las causas que afectan más filas antes de publicar." if reasons else
+             "La validación no detectó rechazos.", "hallazgos": [],
+             "sugerencias": ["Corrige las causas más frecuentes en el Excel y vuelve a validar."] if reasons else []}
+    evidence = {"aceptadas": accepted, "rechazadas": len(errors), "motivos": reasons.most_common(8)} if reasons else {}
+    return {**editorial("Ordena la revisión de los rechazos y explica qué corregir", evidence, local, request),
+            "aceptadas": accepted, "rechazadas": len(errors), "motivos": reasons.most_common(8)}
 
 
 def existing_sales(db, org, rows):
@@ -501,12 +575,67 @@ def insights(filters: Filters, user=Depends(actor)):
     return {"periodo": [result["desde"], result["hasta"]], "fuentes": result["fuentes"],
             "variacion": delta, "categoria": leader, "ultimos_periodos": months[-2:],
             "ventas": result["ventas"], "ordenes": result["ordenes"],
-            "explicacion": narrative, "modo": mode}
+            "explicacion": limpiar_salida(narrative), "modo": mode}
+
+
+def compare(body, org):
+    with connect() as db:
+        db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        return monthly_comparison(db, org, body.actual, body.anterior, body.region, body.categoria)
+
+
+@app.get(PREFIX + "/analytics/comparison")
+def comparison(body: Annotated[Comparison, Query()], user=Depends(actor)):
+    return compare(body, user["org"])
+
+
+@app.post(PREFIX + "/ai/comparison")
+def ai_comparison(body: Comparison, request: Request, user=Depends(actor)):
+    data = compare(body, user["org"])
+    return {**explain_comparison(data, request), "comparacion": data}
+
+
+def explain_comparison(data, request):
+    totals = {period: {k: data[period][k] for k in ("ventas", "ordenes", "ticket")}
+              for period in ("actual", "anterior")}
+    delta = totals["actual"]["ventas"] - totals["anterior"]["ventas"]
+    local = {"resumen": ("Las ventas aumentaron." if delta > 0 else "Las ventas bajaron." if delta < 0 else
+                         "Las ventas se mantuvieron al comparar los períodos."), "hallazgos": [],
+             "sugerencias": ["Revisa en el ranking qué grupos aportaron más al cambio."]}
+    if not totals["anterior"]["ordenes"]:
+        local["resumen"] = "El mes de comparación no tiene órdenes registradas con estos filtros."
+    evidence = {**totals, "aportes_regionales_en_orden": [r["cambio"] for r in data["regiones"][:6]]}
+    if not any(p["ordenes"] for p in totals.values()):
+        evidence = {}
+    return editorial("Explica la variación de ventas entre los dos períodos observados", evidence, local, request)
+
+
+@app.post(PREFIX + "/ai/executive-report")
+def ai_executive_report(filters: Filters, request: Request, user=Depends(actor)):
+    with connect() as db:
+        db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        data = summary(db, user["org"], filters)
+    metrics = {k: data[k] for k in ("ventas", "ordenes", "ticket", "crecimiento")}
+    local = {"resumen": "Resumen de las ventas registradas para el período seleccionado." if data["ordenes"] else
+             "No hay órdenes registradas para estos filtros.", "hallazgos": [],
+             "sugerencias": ["Revisa el detalle para contrastar los importes por región."] if data["ordenes"] else []}
+    evidence = {**metrics, "serie_mensual": [{"mes": r["grupo"], "ventas": int(r["ventas"])} for r in data["meses"][-12:]]}
+    return {**editorial("Redacta un informe ejecutivo breve de las ventas observadas", evidence if data["ordenes"] else {},
+                        local, request), "metricas": metrics, "fuentes": data["fuentes"], "filtros": filters,
+            "desde": data["desde"], "hasta": data["hasta"]}
 
 
 @app.get(PREFIX + "/ai/status")
-def ai_status(user=Depends(actor)):
-    return {"modo": "gemini" if provider_enabled() else "simulado"}
+def ai_status(requerir_gemini: bool = False, user=Depends(actor)):
+    habilitado = provider_enabled()
+    if requerir_gemini and not habilitado:
+        raise HTTPException(503, "Gemini no está configurado para esta instancia.")
+    return {"modo": "gemini" if habilitado else "simulado"}
+
+
+@app.get(PREFIX + "/help/manual")
+def help_manual(user=Depends(actor)):
+    return FileResponse(MANUAL, media_type="text/plain")
 
 
 @app.get(PREFIX + "/chat/sessions")
@@ -517,13 +646,51 @@ def chats(user=Depends(actor)):
 
 
 @app.post(PREFIX + "/chat/sessions")
-def chat(body: Question, user=Depends(actor)):
+def chat(body: Question, request: Request, user=Depends(actor)):
     question = body.pregunta.strip()
     if not question:
         raise HTTPException(422, "Escribe una pregunta.")
-    filters = body.filtros
+    if detectar_inyeccion(question):
+        request.state.modo = "rechazada"
+        raise HTTPException(400, "La consulta no cumple las reglas de uso del asistente.")
+    if question.casefold().startswith("ayuda:"):
+        answer = {"ventas": None, "ordenes": None, "ticket": None, "desglose": [], "fuentes": [],
+                  **resolver_ayuda(question.partition(":")[2].strip())}
+    elif body.comparar_meses or re.search(r"\b(?:compara\w*|variacion)\b", normalizar(question)):
+        answer = chat_comparison(question, body.filtros, user["org"], request, body.comparar_meses)
+    else:
+        answer = responder_ventas(question, body.filtros, user["org"], request, body.continuacion, body.usar_periodo_de_pregunta)
+    request.state.modo = answer["modo"]
+    answer["trace_id"] = request.state.trace_id
+    with connect() as db:
+        return db.execute(
+            "INSERT INTO chats VALUES (%s,%s,%s,%s) RETURNING *",
+            (uuid4(), user["id"], question, Jsonb(jsonable_encoder(answer))),
+        ).fetchone()
+
+
+def chat_comparison(question, filters, org, request, periods=None):
+    partes = re.split(r"\s+(?:con|vs\.?|frente a|respecto (?:a|de))\s+", question, maxsplit=1, flags=re.I)
+    months = [_extraer_periodo(parte) for parte in partes]
+    actual = periods[0] if periods else date.fromisoformat(months[0] + "-01") if months[0] else (filters.desde or filters.hasta)
+    if not actual:
+        where, args = sales_filter(org, filters)
+        with connect() as db:
+            actual = db.execute(f"SELECT max(day) AS fecha FROM sales WHERE {where}", args).fetchone()["fecha"]
+    actual = (actual or datetime.now(ZONE).date()).replace(day=1)
+    base = periods[1] if periods else date.fromisoformat(months[1] + "-01") if len(months) > 1 and months[1] else (
+        (actual - timedelta(days=1)).replace(day=1) if actual > date.min else actual
+    )
+    data = compare(Comparison(actual=actual, anterior=base, region=filters.region, categoria=filters.categoria), org)
+    values = data["actual"]
+    output = explain_comparison(data, request)
+    return {**{key: values[key] for key in ("ventas", "ordenes", "ticket", "fuentes", "filtros")},
+            **output, "mensaje": output["resumen"], "desglose": [], "comparacion": data}
+
+
+def responder_ventas(question, filters, org, request, continuacion=False, usar_periodo_de_pregunta=False):
     month = _extraer_periodo(question)
-    if month and not (filters.desde or filters.hasta):
+    if month and (usar_periodo_de_pregunta or not (filters.desde or filters.hasta)):
         first = date.fromisoformat(month + "-01")
         filters = filters.model_copy(update={
             "desde": first,
@@ -531,38 +698,38 @@ def chat(body: Question, user=Depends(actor)):
         })
     with connect() as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
-        result = summary(db, user["org"], filters)
-        normalized = question.casefold()
-        dimension = ("regiones" if "región" in normalized or "regiones" in normalized else
+        result = summary(db, org, filters)
+        normalized = normalizar(question)
+        dimension = ("regiones" if "region" in normalized else
                      "categorias" if "categor" in normalized else
                      "productos" if "producto" in normalized else None)
-        known = any(term in normalized for term in
-                    ("venta", "ticket", "orden", "pedido", "factur", "región", "categor", "producto"))
+        known = continuacion or any(term in normalized for term in
+                    ("venta", "vend", "ticket", "orden", "pedido", "factur", "region", "categor", "producto"))
+        group_rows = sorted(result[dimension], key=lambda row: (-row["ventas"], row["grupo"])) if known and dimension else []
         answer = jsonable_encoder({
             "modo": "simulado", "filtros": filters, "desde": result["desde"], "hasta": result["hasta"],
             "fuentes": result["fuentes"] if known else [],
             "ventas": result["ventas"] if known else None,
             "ordenes": result["ordenes"] if known else None,
             "ticket": result["ticket"] if known else None,
-            "desglose": result[dimension] if known and dimension else [],
+            "desglose": group_rows,
             "mensaje": ("Consulta de ventas basada en los filtros seleccionados." if result["ordenes"]
                         else "No hay ventas para los filtros seleccionados.") if known else
                        "Puedo consultar ventas, órdenes y desgloses con los filtros seleccionados.",
         })
-    if known:
-        narrative, mode = explain(f"Ventas por {dimension}" if dimension else "Resumen de ventas", {
+    if known and result["ordenes"]:
+        if group_rows:
+            leader = group_rows[0]
+            answer["mensaje"] = f"{leader['grupo']} encabeza el desglose de ventas para los filtros seleccionados."
+        elif "ticket" in normalized:
+            answer["mensaje"] = "El ticket promedio se calcula dividiendo las ventas netas por las órdenes del período."
+        response = editorial(f"Explica el ranking de ventas por {dimension}" if dimension else "Resume las ventas observadas", {
             "ordenes": result["ordenes"], "ventas_clp": result["ventas"],
             "ticket_clp": result["ticket"],
             "montos_por_grupo_clp": [int(row["ventas"]) for row in answer["desglose"][:12]],
-        })
-        answer["modo"] = mode
-        if narrative:
-            answer["mensaje"] = narrative
-    with connect() as db:
-        return db.execute(
-            "INSERT INTO chats VALUES (%s,%s,%s,%s) RETURNING *",
-            (uuid4(), user["id"], question, Jsonb(answer)),
-        ).fetchone()
+        }, {"resumen": answer["mensaje"], "hallazgos": [], "sugerencias": []}, request)
+        answer.update(response, mensaje=response["resumen"])
+    return answer
 
 
 @app.delete(PREFIX + "/chat/sessions/{identity}")

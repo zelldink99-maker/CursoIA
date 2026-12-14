@@ -1,8 +1,8 @@
 """Muestra la respuesta del servicio a una petición, sin red.
 
 Uso:
-    python mirar.py GET /envios/PED-1001
-    python mirar.py POST /consultas '{"pregunta": "Hola?"}'
+    python -m scripts.qa.mirar GET /envios/PED-1001
+    python -m scripts.qa.mirar POST /consultas '{"pregunta": "Hola?"}'
 """
 
 import json

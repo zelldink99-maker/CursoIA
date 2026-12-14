@@ -4,7 +4,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from alucinaciones import SONDAS
+from scripts.qa.alucinaciones import SONDAS
 from servicio import cadena
 from servicio.fundamentacion import problemas_de_respaldo
 

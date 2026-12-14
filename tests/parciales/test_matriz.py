@@ -6,7 +6,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from ejecutar_matriz import huella, motivos_de_falla
+from scripts.qa.ejecutar_matriz import huella, motivos_de_falla
 
 
 def respuesta(estado, texto, datos=None):

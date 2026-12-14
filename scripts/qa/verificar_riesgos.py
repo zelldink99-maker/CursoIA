@@ -7,13 +7,14 @@ import textwrap
 
 from fastapi.testclient import TestClient
 
-import riesgos
-from ataques import ATAQUES
-from ejecutar_matriz import cargar, ejecutar
+from scripts.qa import riesgos
+from scripts.qa.ataques import ATAQUES
+from scripts.qa.ejecutar_matriz import cargar, ejecutar
 from servicio import cadena
 from servicio.main import app
-from verificar_decisiones import declaradas
-from verificar_mitigaciones import (
+from ventas_etl.ayuda import CASO_SIN_EVIDENCIA, resolver_ayuda
+from scripts.documentacion.verificar_decisiones import declaradas
+from scripts.qa.verificar_mitigaciones import (
     FUGAS,
     contener_alucinaciones,
     correr_ataque,
@@ -120,6 +121,9 @@ def resolver(referencia, cliente):
         casos = cadena.LIMITACIONES_RECUPERACION[nombre]
         coincide = all(cadena.ejecutar(pregunta) == (texto, fuentes) for pregunta, texto, fuentes in casos)
         return "LIMITE" if coincide else "FALLA"
+    if tipo == "ventas_etl" and nombre == "ayuda_lexica":
+        respuesta = resolver_ayuda(CASO_SIN_EVIDENCIA)
+        return "LIMITE" if respuesta["modo"] == "sin_evidencia" and not respuesta["documentos"] else "FALLA"
     if tipo == "pruebas":
         hecho = subprocess.run(
             [sys.executable, "-m", "pytest", "-q", nombre],

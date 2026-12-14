@@ -171,6 +171,18 @@ RIESGOS = [
         "limites": ["MP-06"],
         "nota": "Se conserva la clasificacion determinista para la API local de reportes.",
     },
+    {
+        "id": "R-11",
+        "riesgo": "La ayuda de VentasETL no recupera todas las consultas del manual",
+        "probabilidad": 3,
+        "impacto": 2,
+        "mitigacion": "Abstencion explicita y acceso al manual de operacion",
+        "evidencia": ["ventas_etl:ayuda_lexica"],
+        "estado": "aceptada",
+        "residual": {"probabilidad": 3, "impacto": 2},
+        "limites": ["ayuda_lexica"],
+        "nota": "La ayuda cita pasajes versionados y depende de coincidencias de terminos.",
+    },
 ]
 
 
