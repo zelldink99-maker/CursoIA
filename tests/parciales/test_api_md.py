@@ -1,4 +1,4 @@
-import generar_api_md as g
+from scripts.documentacion import generar_api_md as g
 
 
 def test_curl_de_un_get():

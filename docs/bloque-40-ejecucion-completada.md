@@ -6,11 +6,11 @@ forma y la coherencia del resultado.
 
 ## Entrega
 
-- `escenarios.py`: al menos diez escenarios, cuatro categorías distintas y las
+- `scripts/qa/escenarios.py`: al menos diez escenarios, cuatro categorías distintas y las
   categorías `fuera de alcance`, `error esperado` y `control`.
 - `docs/bitacora_ajustes.md`: al menos dos iteraciones con las siete columnas
   completas y al menos una mejora conservada.
-- `verificar_ejecucion.py`: cinco comprobaciones ejecutables.
+- `scripts/qa/verificar_ejecucion.py`: cinco comprobaciones ejecutables.
 
 ## Comprobaciones
 
@@ -27,8 +27,8 @@ forma y la coherencia del resultado.
 ```powershell
 docker compose up -d --build --wait --wait-timeout 120
 python -m pytest -q
-python ejecutar_escenarios.py --dos-veces
-python verificar_ejecucion.py
+python -m scripts.qa.ejecutar_escenarios --dos-veces
+python -m scripts.qa.verificar_ejecucion
 ```
 
 El resultado esperado es:

@@ -23,6 +23,8 @@ def valores_sospechosos(linea: str, *, python: bool = False, imagen: bool = Fals
             continue
         valor = campo["doble"] or campo["simple"] or campo["literal"] or ""
         valor = valor.strip()
+        if python and valor == "[secreto omitido]":
+            continue
         if valor and not valor.startswith(("$", "<", "#")) and not CLAVE_GOOGLE.search(valor):
             yield valor
 

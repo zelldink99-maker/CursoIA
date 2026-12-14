@@ -1,7 +1,7 @@
 """Prueba la instalacion y el arranque a partir de un clon limpio de git.
 
 Uso:
-    python probar_en_frio.py
+    python -m scripts.entrega.probar_en_frio
 Se ejecuta desde la raiz del repositorio. El clon recibe solo lo guardado
 en un commit, no los cambios pendientes del directorio de trabajo.
 """
@@ -19,9 +19,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from verificar_readme import README, cuerpo_de
+from scripts.documentacion.verificar_readme import README, cuerpo_de
 
-ROOT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(__file__).resolve().parents[2]
 WINDOWS = os.name == "nt"
 PUERTO_PREDETERMINADO = 8000
 PREGUNTA = "¿Cuánto se vendió en noviembre de 2026?"

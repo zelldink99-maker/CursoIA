@@ -57,3 +57,19 @@ El [README](../README.md) resume las decisiones vigentes de la API de reportes y
 - **Decisión:** Validar las filas, calcular métricas con Python y devolver la fuente del CSV. Las palabras clave seleccionan calidad y el camino predeterminado es ventas.
 - **Alternativas descartadas:** Un modelo generativo podría devolver cifras que no coinciden con el archivo. Una consulta libre requeriría definir y mantener un lenguaje o un clasificador adicional.
 - **Costo:** Los reportes cubren las métricas implementadas sobre ese CSV. Las preguntas fuera del dominio pueden devolver un reporte de ventas. Ver [LIM-01](limitaciones.md).
+
+## D-08 Métricas transaccionales y explicación opcional
+
+- **Estado:** vigente
+- **Contexto:** El usuario necesita conciliar ventas publicadas y entender los filtros con acceso controlado por organización.
+- **Decisión:** Validar Excel antes de publicar en PostgreSQL, usar consultas deterministas para métricas y exportaciones, y enviar a Gemini solo agregados y una intención reconocida. La narrativa tiene respaldo local ante fallas del proveedor.
+- **Alternativas descartadas:** Enviar filas completas a Gemini aumentaría la exposición de datos y dificultaría conciliar cifras. Usar hojas como almacén operativo reduciría el control de concurrencia y auditoría.
+- **Costo:** Se mantiene una base, migraciones y un volumen de archivos. La narrativa depende de la disponibilidad del proveedor y sus agregados no explican causas.
+
+## D-09 Ayuda documental con citas y traza de petición
+
+- **Estado:** vigente
+- **Contexto:** Las preguntas de operación necesitan una fuente versionada y una respuesta que pueda contrastarse con el manual.
+- **Decisión:** Enrutar el prefijo `ayuda:` a una búsqueda local, devolver el texto seleccionado con archivo y sección, y abstenerse cuando no hay evidencia. Asignar una traza por petición y registrar estado y modo sin guardar el texto en el log técnico.
+- **Alternativas descartadas:** Generar ayuda de memoria podría dar instrucciones inexistentes. Usar un servicio vectorial para este manual corto agregaría dependencias al arranque local. El laboratorio Gate 2 conserva el RAG semántico.
+- **Costo:** La persona debe seleccionar la ruta de ayuda y algunas consultas sin coincidencia se quedan sin evidencia. Ver [LIM-07](limitaciones.md).

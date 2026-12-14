@@ -6,8 +6,8 @@ import re
 import subprocess
 import sys
 
-from escenarios import ESCENARIOS
-from registrar_ejecucion import FIN, INICIO, REGISTRO, con_forma_de_secreto
+from scripts.qa.escenarios import ESCENARIOS
+from scripts.qa.registrar_ejecucion import FIN, INICIO, REGISTRO, con_forma_de_secreto
 
 SECCIONES = ("Qué se observó", "Qué no se probó", "Siguiente paso")
 COMMIT = re.compile(r"^\| Commit del código \| ([0-9a-f]{7,64}) \(([^)]*)\) \|$", re.M)
@@ -93,7 +93,7 @@ def cifras_coherentes(texto):
     esperados = {escenario["id"] for escenario in ESCENARIOS}
     pasan = sum(resultado.strip() == "pasa" for _, resultado in filas)
     if total != len(ESCENARIOS) or set(ids) != esperados or len(ids) != total:
-        return False, "la tabla debe incluir cada escenario de escenarios.py una sola vez"
+        return False, "la tabla debe incluir cada escenario de scripts/qa/escenarios.py una sola vez"
     if pasan != cumplidos:
         return False, f"la tabla suma {pasan} de {total} y la cifra dice {cumplidos} de {total}"
     aprobadas, fallidas = map(int, pruebas.groups())

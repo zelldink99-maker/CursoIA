@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import registrar_ejecucion as registro
+from scripts.qa import registrar_ejecucion as registro
 
 
 def test_armar_conserva_la_zona_manual():

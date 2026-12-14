@@ -1,7 +1,7 @@
 """Matriz de Pruebas del servicio de reportes post-ETL.
 
 Cada escenario declara la petición, lo esperado y los requisitos que protege.
-Se ejecuta con ejecutar_matriz.py.
+Se ejecuta con scripts/qa/ejecutar_matriz.py.
 """
 
 MATRIZ = [

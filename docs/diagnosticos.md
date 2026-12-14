@@ -43,7 +43,7 @@ Haz el ejercicio en una copia de trabajo. En el diccionario devuelto por
 4. Ejecuta el diagnóstico y las pruebas desde la raíz, sin Docker.
 
    ```powershell
-   python diagnostico.py
+   python -m scripts.qa.diagnostico
    python -m pytest tests/parciales -q --tb=no
    ```
 

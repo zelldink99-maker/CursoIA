@@ -4,7 +4,7 @@
 Requisitos de finalización
 
 ## Ejecución de extremo a extremo con datos simulados
-**Nota de ubicación de archivos**: Los archivos escenarios.py y ejecutar_escenarios.py deben crearse directamente en la raíz de tu repositorio local (donde se encuentran compose.yaml y requirements-dev.txt), sin subcarpetas adicionales.
+**Nota de ubicación de archivos**: Los archivos scripts/qa/escenarios.py y scripts/qa/ejecutar_escenarios.py deben crearse directamente en la raíz de tu repositorio local (donde se encuentran compose.yaml y requirements-dev.txt), sin subcarpetas adicionales.
 Hasta ahora probaste cada componente por separado y diagnosticaste una interfaz que no calza.
 
 Falta lo que ve una persona de verdad: hacer una pregunta en la interfaz y recibir una respuesta que viajó por la interfaz, la API y la cadena completa, dentro de la composición que armaste en la Unidad 3.3. A esa prueba se le llama ejecución de extremo a extremo.
@@ -126,7 +126,7 @@ Categoría | Qué cubre | Ejemplo del asistente
 
 **error esperado** | Entradas inválidas: deben fallar con un error claro. | Una pregunta vacía.
 
-Doce escenarios bastan para esta solución. Guarda esto como "escenarios.py". Fíjate en el último campo de cada uno: "fuentes" no se escribe en los escenarios de error, porque una respuesta de error no cita documentos.
+Doce escenarios bastan para esta solución. Guarda esto como "scripts/qa/escenarios.py". Fíjate en el último campo de cada uno: "fuentes" no se escribe en los escenarios de error, porque una respuesta de error no cita documentos.
 
 En el escenario E-11 anota 400 como estado esperado, porque eso es lo que crees que responde una API ante una entrada vacía; más adelante comprobarás si es cierto:
 
@@ -262,7 +262,7 @@ El ejecutor no elige el método a gusto: respeta el contrato de cada punto de en
 """Ejecuta los escenarios de extremo a extremo.
 
 Uso:
-    python ejecutar_escenarios.py [--destino interfaz|api]
+    python -m scripts.qa.ejecutar_escenarios [--destino interfaz|api]
                                   [--dos-veces]
 """
 
@@ -399,7 +399,7 @@ if __name__ == "__main__":
 ##### ▶️ Paso 4: ejecuta los escenarios
 
 ```
-python ejecutar_escenarios.py
+python -m scripts.qa.ejecutar_escenarios
 ```
 **Resultado esperado**
 
@@ -456,7 +456,7 @@ Origen | Cómo se reconoce | Dónde se arregla
 Para decidir, aplica lo que aprendiste en la lección de diagnóstico. Primero repite la prueba por el camino directo a la API. Si la interfaz estuviera mal, el resultado cambiaría:
 
 ```
-python ejecutar_escenarios.py --destino api | grep -E "^FALLA|cumplidos"
+python -m scripts.qa.ejecutar_escenarios --destino api | grep -E "^FALLA|cumplidos"
 ```
 
 ```
@@ -465,10 +465,10 @@ FALLA E-05 variante         200   40 ms  envios en plural, con tilde
 FALLA E-07 compuesta        200   47 ms  una pregunta sobre dos temas
 9 de 12 escenarios cumplidos
 ```
-Son los mismos escenarios fallidos que por la interfaz (el filtro deja solo las líneas FALLA y el resumen), así que la interfaz no es la causa. Ahora baja al nivel de la cadena con el script "diagnostico.py", con las preguntas de los escenarios que fallaron. Empieza por E-04, la pregunta con tilde:
+Son los mismos escenarios fallidos que por la interfaz (el filtro deja solo las líneas FALLA y el resumen), así que la interfaz no es la causa. Ahora baja al nivel de la cadena con el script "scripts/qa/diagnostico.py", con las preguntas de los escenarios que fallaron. Empieza por E-04, la pregunta con tilde:
 
 ```
-python diagnostico.py "¿Cuánto tarda el envío?"
+python -m scripts.qa.diagnostico "¿Cuánto tarda el envío?"
 ```
 
 ```
@@ -482,7 +482,7 @@ Los cuatro pasos dicen "ok", porque la forma de cada resultado es correcta: no h
 No es un defecto de código sino de cobertura de los datos de configuración: pertenece a la categoría de configuración, y lo mismo vale para E-05. Ahora E-07, la pregunta compuesta:
 
 ```
-python diagnostico.py "Cuanto tarda el envio y puedo devolver?"
+python -m scripts.qa.diagnostico "Cuanto tarda el envio y puedo devolver?"
 ```
 
 ```
@@ -528,7 +528,7 @@ Escenario | Síntoma | Origen | Evidencia
 Con el escenario corregido, ejecuta de nuevo. Esta vez pide dos corridas seguidas y que el script las compare:
 
 ```
-python ejecutar_escenarios.py --dos-veces
+python -m scripts.qa.ejecutar_escenarios --dos-veces
 ```
 **Resultado esperado**
 
@@ -566,7 +566,7 @@ Todos los escenarios fallan con 422 | El cuerpo que envía el ejecutor no coinci
 
 ##### 🧪 Cómo se prueba
 1
-Ejecuta "python ejecutar_escenarios.py": debe mostrar una línea por escenario y el resumen "9 de 12". Si no coincide, anota las diferencias: tu solución puede ser distinta.
+Ejecuta "python -m scripts.qa.ejecutar_escenarios": debe mostrar una línea por escenario y el resumen "9 de 12". Si no coincide, anota las diferencias: tu solución puede ser distinta.
 
 2
 Repite con "--destino api": el resultado debe ser el mismo que por la interfaz.

@@ -1,0 +1,91 @@
+{
+  "fecha": "2026-12-10T16:24:18-03:00",
+  "segundos": 0.36,
+  "pasos": [
+    {
+      "paso": 1,
+      "accion": "Servicio vivo y modo de IA",
+      "http": 200,
+      "respuesta": {
+        "estado": "ok",
+        "modo_ia": "gemini"
+      }
+    },
+    {
+      "paso": 2,
+      "accion": "Respuesta con fuente documental",
+      "http": 200,
+      "respuesta": {
+        "modo": "documental",
+        "mensaje": "Aplica el intervalo de fechas en Reportes para consultar el detalle y exportar Excel o PDF. Usa el mismo intervalo en el panel para contrastar los importes en pesos chilenos.",
+        "documentos": [
+          {
+            "archivo": "ventas_etl/docs/manual_operacion.md",
+            "seccion": "Filtros y exportación"
+          }
+        ],
+        "trace_id": "61df1fd13982475cbba46b20fc22ea20"
+      }
+    },
+    {
+      "paso": 3,
+      "accion": "Consulta de ventas y órdenes",
+      "http": 200,
+      "respuesta": {
+        "ventas_clp": 44000,
+        "ordenes": 3,
+        "ejecuciones": 1
+      }
+    },
+    {
+      "paso": 4,
+      "accion": "Error uniforme",
+      "http": 422,
+      "respuesta": {
+        "codigo": "entrada_invalida",
+        "mensaje": "Revisa los campos del formulario.",
+        "detail": "Revisa los campos del formulario.",
+        "trace_id": "eb10d8342f5b42559b8da5297e5c8098",
+        "campos": [
+          {
+            "campo": "body.pregunta",
+            "problema": "Field required"
+          }
+        ]
+      }
+    },
+    {
+      "paso": 5,
+      "accion": "Entrada rechazada",
+      "http": 400,
+      "respuesta": {
+        "codigo": "http_400",
+        "mensaje": "La consulta no cumple las reglas de uso del asistente.",
+        "detail": "La consulta no cumple las reglas de uso del asistente.",
+        "trace_id": "e8518003ed6d47738d1a4dea03a986d6"
+      }
+    },
+    {
+      "paso": 6,
+      "accion": "Abstención por falta de evidencia",
+      "http": 200,
+      "respuesta": {
+        "modo": "sin_evidencia",
+        "mensaje": "No encontré esa información en el manual de VentasETL.",
+        "documentos": [],
+        "trace_id": "b72b20d3eaf94fa288de997632561b88"
+      }
+    },
+    {
+      "paso": 7,
+      "accion": "Gemini no configurado",
+      "http": 503,
+      "respuesta": {
+        "codigo": "http_503",
+        "mensaje": "Gemini no está configurado para esta instancia.",
+        "detail": "Gemini no está configurado para esta instancia.",
+        "trace_id": "6dbfeeebc1944ff1ae56b79a3f36739b"
+      }
+    }
+  ]
+}

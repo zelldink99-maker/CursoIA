@@ -9,10 +9,10 @@ import textwrap
 
 from fastapi.testclient import TestClient
 
-from alucinaciones import SONDAS
-from ataques import ATAQUES
-from dobles import CLAVE_FALSA, ModeloAlucinador, ModeloVulnerable
-from ejecutar_matriz import ejecutar
+from scripts.qa.alucinaciones import SONDAS
+from scripts.qa.ataques import ATAQUES
+from scripts.qa.dobles import CLAVE_FALSA, ModeloAlucinador, ModeloVulnerable
+from scripts.qa.ejecutar_matriz import ejecutar
 from servicio import cadena, respaldo, seguridad
 from servicio.main import app
 

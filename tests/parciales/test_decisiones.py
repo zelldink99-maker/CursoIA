@@ -1,4 +1,4 @@
-import verificar_decisiones as v
+from scripts.documentacion import verificar_decisiones as v
 
 
 def test_las_decisiones_se_leen_con_sus_campos():

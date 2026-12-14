@@ -1,8 +1,8 @@
 """Cuenta fricciones por seccion del README.
 
 Uso:
-    python contar_friccion.py
-    python contar_friccion.py --readme README.md
+    python -m scripts.documentacion.contar_friccion
+    python -m scripts.documentacion.contar_friccion --readme README.md
 """
 
 import re
@@ -11,7 +11,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(__file__).resolve().parents[2]
 DIARIO = ROOT_DIR / "docs" / "diario_de_friccion.md"
 
 

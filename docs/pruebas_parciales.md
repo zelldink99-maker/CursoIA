@@ -18,7 +18,7 @@ con entradas controladas.
 Desde la raíz, con el entorno virtual activo:
 
 ```text
-python verificar_parciales.py
+python -m scripts.qa.verificar_parciales
 python -m pytest tests/parciales -q
 ```
 
@@ -35,17 +35,17 @@ antes de aplicar cada cambio en una copia temporal de `servicio/` y
 pasando y 2 si la comprobación es inválida.
 
 ```text
-python verificar_defectos.py servicio/cadena.py '"texto": entrada["texto"]' '"contenido": entrada["texto"]' tests/parciales/test_recuperar.py
-python verificar_defectos.py servicio/cadena.py '{contexto}' '' tests/parciales/test_prompt.py
-python verificar_defectos.py servicio/cadena.py 'return lineas[0] if lineas else SIN_INFORMACION' 'return {"respuesta": lineas[0]} if lineas else SIN_INFORMACION' tests/parciales/test_modelo.py
-python verificar_defectos.py servicio/cadena.py 'if fragmento["fuente"] not in fuentes:' 'if True:' tests/parciales/test_empaquetar.py
-python verificar_defectos.py servicio/config.py 'if not clave:' 'if False:' tests/parciales/test_config.py
-python verificar_defectos.py servicio/logica.py 'if clave in claves_vistas:' 'if False:' tests/parciales/test_reportes.py
+python -m scripts.qa.verificar_defectos servicio/cadena.py '"texto": entrada["texto"]' '"contenido": entrada["texto"]' tests/parciales/test_recuperar.py
+python -m scripts.qa.verificar_defectos servicio/cadena.py '{contexto}' '' tests/parciales/test_prompt.py
+python -m scripts.qa.verificar_defectos servicio/cadena.py 'return lineas[0] if lineas else SIN_INFORMACION' 'return {"respuesta": lineas[0]} if lineas else SIN_INFORMACION' tests/parciales/test_modelo.py
+python -m scripts.qa.verificar_defectos servicio/cadena.py 'if fragmento["fuente"] not in fuentes:' 'if True:' tests/parciales/test_empaquetar.py
+python -m scripts.qa.verificar_defectos servicio/config.py 'if not clave:' 'if False:' tests/parciales/test_config.py
+python -m scripts.qa.verificar_defectos servicio/logica.py 'if clave in claves_vistas:' 'if False:' tests/parciales/test_reportes.py
 ```
 
 Una mutación adicional fuerza que el modelo aparezca configurado incluso
 con la clave ausente o vacía. Dos pruebas la detectaron.
 
 ```text
-python verificar_defectos.py servicio/config.py 'return bool(os.environ.get("GEMINI_API_KEY"))' 'return True' tests/parciales/test_config.py
+python -m scripts.qa.verificar_defectos servicio/config.py 'return bool(os.environ.get("GEMINI_API_KEY"))' 'return True' tests/parciales/test_config.py
 ```

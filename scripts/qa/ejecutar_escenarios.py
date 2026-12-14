@@ -1,7 +1,7 @@
 """Ejecuta los escenarios de extremo a extremo.
 
 Uso:
-    python ejecutar_escenarios.py [--destino interfaz|api]
+    python -m scripts.qa.ejecutar_escenarios [--destino interfaz|api]
                                   [--dos-veces]
 """
 
@@ -10,7 +10,7 @@ import time
 
 import httpx2
 
-from escenarios import ESCENARIOS
+from scripts.qa.escenarios import ESCENARIOS
 
 DESTINOS = {
     "interfaz": "http://127.0.0.1:8080",

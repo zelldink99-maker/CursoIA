@@ -1,7 +1,7 @@
 """Ejecuta una Matriz de Pruebas y deja el resultado en un registro.
 
 Uso:
-    python ejecutar_matriz.py [--matriz matriz_pruebas]
+    python -m scripts.qa.ejecutar_matriz [--matriz matriz_pruebas]
                               [--url http://127.0.0.1:8000]
                               [--escribir]
 """
@@ -19,7 +19,8 @@ CLASIFICACIONES = ("defecto", "expectativa", "limitacion", "entorno")
 
 def cargar(nombre="matriz_pruebas"):
     """Importa el módulo que define MATRIZ."""
-    return importlib.import_module(nombre).MATRIZ
+    modulo = "scripts.qa.matriz_pruebas" if nombre == "matriz_pruebas" else nombre
+    return importlib.import_module(modulo).MATRIZ
 
 
 def registro_de(nombre):

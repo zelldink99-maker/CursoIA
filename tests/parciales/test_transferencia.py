@@ -1,6 +1,6 @@
-import registrar_transferencia as reg
-import transferencia as t
-import verificar_transferencia as v
+from scripts.documentacion import registrar_transferencia as reg
+from scripts.documentacion import transferencia as t
+from scripts.documentacion import verificar_transferencia as v
 
 
 PASADA = {"numero": 1, "minutos": 30, "preguntas_al_autor": 0, "llego_a_respuesta": True}

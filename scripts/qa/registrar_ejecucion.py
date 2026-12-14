@@ -1,7 +1,7 @@
 """Genera docs/registro_ejecucion.md con la evidencia de una corrida.
 
 Uso:
-    python registrar_ejecucion.py
+    python -m scripts.qa.registrar_ejecucion
 
 Escribe solo la zona automatica (entre AUTO:INICIO y AUTO:FIN).
 Lo que escribas fuera de esa zona se conserva.
@@ -17,8 +17,8 @@ from pathlib import Path
 
 import httpx2
 
-import ejecutar_escenarios as ee
-from escenarios import ESCENARIOS
+from scripts.qa import ejecutar_escenarios as ee
+from scripts.qa.escenarios import ESCENARIOS
 from scripts.buscar_secretos import ASIGNACION, CLAVE_GOOGLE
 
 REGISTRO = Path("docs/registro_ejecucion.md")

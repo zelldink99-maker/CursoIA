@@ -3,9 +3,9 @@
 import re
 from collections import Counter
 
-import registrar_transferencia as reg
-import transferencia as t
-from verificar_decisiones import leer_limitaciones
+from scripts.documentacion import registrar_transferencia as reg
+from scripts.documentacion import transferencia as t
+from scripts.documentacion.verificar_decisiones import leer_limitaciones
 
 
 def resultado(problemas, evidencia):
@@ -117,7 +117,7 @@ def registro_vigente():
     except OSError:
         return False, "falta docs/prueba_transferencia.md"
     if texto != reg.documento():
-        return False, "registro desactualizado, ejecuta python registrar_transferencia.py --escribir"
+        return False, "registro desactualizado, ejecuta python -m scripts.documentacion.registrar_transferencia --escribir"
     return True, f"registro {reg.huella()}"
 
 

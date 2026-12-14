@@ -1,7 +1,7 @@
 """Verifica que el README sea completo y consistente con el proyecto.
 
 Uso:
-    python verificar_readme.py
+    python -m scripts.documentacion.verificar_readme
 Se ejecuta desde la raiz del repositorio.
 """
 
@@ -12,9 +12,9 @@ import textwrap
 from pathlib import Path
 
 from scripts import buscar_secretos
-from contar_friccion import normal, secciones
+from scripts.documentacion.contar_friccion import normal, secciones
 
-ROOT_DIR = Path(__file__).resolve().parent
+ROOT_DIR = Path(__file__).resolve().parents[2]
 README = ROOT_DIR / "README.md"
 SECCIONES = {
     "requisitos": "Requisitos",

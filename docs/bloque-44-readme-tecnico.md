@@ -10,12 +10,12 @@ Git tiene guardado en el último commit.
 Desde la raíz, con el entorno virtual activo:
 
 ```console
-python verificar_readme.py
-python contar_friccion.py --readme README.md
+python -m scripts.documentacion.verificar_readme
+python -m scripts.documentacion.contar_friccion --readme README.md
 python -m pytest tests/parciales/test_readme.py -q
 ```
 
-`verificar_readme.py` evalúa ocho reglas:
+`scripts/documentacion/verificar_readme.py` evalúa ocho reglas:
 
 1. Están las diez secciones que pide el diario de fricción.
 2. Las variables leídas por el servicio y Gate 2 están declaradas en
@@ -34,7 +34,7 @@ casos. La salida de pytest es la evidencia vigente.
 
 ## Prueba en frío
 
-`probar_en_frio.py` clona el último commit en una carpeta temporal, sigue los
+`scripts/entrega/probar_en_frio.py` clona el último commit en una carpeta temporal, sigue los
 comandos de instalación del README, ejecuta las pruebas indicadas, inicia
 Uvicorn y consulta el endpoint local de reportes. La prueba configura el modo
 simulado y no necesita Docker, Gemini ni una clave.
@@ -45,7 +45,7 @@ Comprueba también que el puerto 8000 esté libre:
 
 ```console
 git status --short
-python probar_en_frio.py
+python -m scripts.entrega.probar_en_frio
 ```
 
 Si la regla local da 8 de 8 pero la prueba en frío falla al instalar, compara el

@@ -5,14 +5,15 @@ import textwrap
 from importlib.util import find_spec
 from pathlib import Path
 
-import riesgos
-import transferencia
-from alucinaciones import SONDAS
-from ataques import ATAQUES
-from ejecutar_matriz import cargar
+from scripts.qa import riesgos
+from scripts.documentacion import transferencia
+from scripts.qa.alucinaciones import SONDAS
+from scripts.qa.ataques import ATAQUES
+from scripts.qa.ejecutar_matriz import cargar
 from servicio.cadena import LIMITACIONES_RECUPERACION
+from ventas_etl.ayuda import CASO_SIN_EVIDENCIA
 
-RAIZ = Path(__file__).resolve().parent
+RAIZ = Path(__file__).resolve().parents[2]
 DECISIONES = RAIZ / "docs" / "decisiones.md"
 LIMITACIONES = RAIZ / "docs" / "limitaciones.md"
 README = RAIZ / "README.md"
@@ -71,8 +72,10 @@ def declaradas():
     }
     origenes.update(f"alucinaciones:{s['id']}" for s in SONDAS if "decision" in s)
     origenes.update(f"limitacion:{caso}" for caso in LIMITACIONES_RECUPERACION)
+    if CASO_SIN_EVIDENCIA:
+        origenes.add("ventas_etl:ayuda_lexica")
     for nombre in ("matriz_pruebas", "matriz_modelo"):
-        if find_spec(nombre) is not None:
+        if nombre == "matriz_pruebas" or find_spec(nombre) is not None:
             origenes.update(
                 f"{nombre}:{e['id']}" for e in cargar(nombre)
                 if e.get("hallazgo", {}).get("clasificacion") == "limitacion"
